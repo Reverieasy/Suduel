@@ -86,3 +86,17 @@ Hard shadows: `--shadow-hard*` tokens and the `.hard-shadow*` utilities (0 blur,
 - `player_ratings` exists: `rating` (default **1000**), `rank_tier`, `ranked_matches`, streaks. Elo K=32 updates per ranked series (`ranked_series_result_fix.sql`).
 - The tier function `private.rank_tier` uses **Bronze <900, Silver 900, Gold 1050, Platinum 1200, Diamond 1400, Master 1600, Legend 1800**. The brief wants Bronze 0–799 … Diamond 1700–1999, plus a top-100 Grandmaster, divisions, placements, a demotion shield and a season reset. The schema has no divisions, placements or shield.
 - Cosmetics: `cosmetic_items`, `player_inventory`, `player_equipped_cosmetics.board_skin_id`, and the RPC `equip_cosmetic` already exist, so equipping skins needs no new tables. Only the skin catalog differs.
+
+## Decisions (confirmed 2026-11-27)
+
+1. `Color/grid` = `#0d1c2e` exists and is used for the board's cell lines.
+2. **Attack hotkeys:** Q/W/E/R trigger the existing attack buttons (no rules change, no rebinding). Key hints show on desktop only; `AttackCard` has an optional `hotkey` slot. Wiring lands with the Battle screen (Phase 3).
+3. **Top bar:** shows rating + tier from `player_ratings`, with Ranked and Shop links (Shop shows once its page ships). The friends icon stays hidden until a friends screen exists. Its slot holds the Sound & Accessibility button.
+4. **Match history:** gets its own route, `/profile/history` (frame 21). The profile keeps a restyled "Recent matches" with a "View all" link.
+5. **Skins:** use the 6 design skins, never remove owned items, keep the existing item IDs. Remap Classic → Classic Blue, Mint → Mint, Solar → Gold Rush. Carbon stays as a 7th skin (placeholder style until its design arrives). Add Void, Arctic and Inferno. This goes in the Phase 4 migration.
+6. **Tiers:** Bronze 0–799, Silver 800–1099, Gold 1100–1399, Platinum 1400–1699, Diamond 1700–1999, 3 divisions of 100 each, Grandmaster = top 100. Master and Legend fold into Diamond I or Grandmaster. Add placements (5 series), the demotion shield (2 losses after a promotion) and the soft season reset. SQL to be proposed and approved before it's built.
+
+## Known pre-existing test issues (not caused by the redesign)
+
+- `npm test`: every Vitest suite fails at load with `Cannot read properties of undefined (reading 'config')`, on `main` too.
+- `tests/battle.spec.ts` › "Timer urgency…" fails on `main` too: it expects `timer-normal` at 30.5s remaining.

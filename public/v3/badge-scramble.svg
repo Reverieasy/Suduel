@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/scramble" clip-path="url(#clip0_0_6)">
+<path id="Vector" d="M1.33333 12H3.66667C5 12 6 11.3333 6.66667 10.3333L9.33333 5.66667C10 4.66667 11 4 12.3333 4H14.6667M12 6.66667L14.6667 4L12 1.33333M1.33333 4H3.66667C4.66667 4 5.46667 4.4 6.06667 5.06667M14.6667 12H12.3333C11.3333 12 10.5333 11.6 9.93333 10.9333M12 14.6667L14.6667 12L12 9.33333" stroke-width="2.5" stroke-linecap="square" stroke="#081523"/>
+</g>
+<defs>
+<clipPath id="clip0_0_6">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

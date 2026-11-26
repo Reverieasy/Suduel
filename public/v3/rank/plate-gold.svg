@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="114" height="120" viewBox="0 0 114 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="plate" filter="url(#filter0_dd_0_4)">
+<g clip-path="url(#clip0_0_4)">
+<g id="Vector">
+<path d="M16 0H94L110 16V94L94 110H16L0 94V16L16 0Z" fill="#13253B"/>
+<mask id="stroke0_0_4" fill="white">
+<path d="M16 0H94L110 16V94L94 110H16L0 94V16L16 0Z"/>
+</mask>
+<path d="M16 0H94L110 16V94L94 110H16L0 94V16L16 0Z" stroke-width="8" stroke="#FFD03B" mask="url(#stroke0_0_4)"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_0_4" x="0" y="0" width="114" height="120" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="6"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.658824 0 0 0 0 0.517647 0 0 0 0 0.101961 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="4" dy="10"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0117647 0 0 0 0 0.0313726 0 0 0 0 0.0588235 0 0 0 1 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_4" result="effect2_dropShadow_0_4"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_4" result="shape"/>
+</filter>
+<clipPath id="clip0_0_4">
+<rect width="110" height="110" fill="white"/>
+</clipPath>
+</defs>
+</svg>

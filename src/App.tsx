@@ -18,6 +18,7 @@ const LeaderboardPage = lazy(() => import('./features/phase4/LeaderboardPage'))
 const CommunityPage = lazy(() => import('./features/phase4/CommunityPage'))
 const PublicProfilePage = lazy(() => import('./features/phase4/PublicProfilePage'))
 const RankedPage = lazy(() => import('./features/ranked/RankedPage'))
+const KitPreview = import.meta.env.DEV ? lazy(() => import('./app/KitPreview')) : null
 
 export default function App() {
   return <BrowserRouter><OnlinePlayersPresence/><Routes><Route element={<Shell />}>
@@ -41,6 +42,7 @@ export default function App() {
       <Route path="players/:username" element={<Suspense fallback={<div className="empty-state" role="status">Loading player…</div>}><PublicProfilePage /></Suspense>} />
       <Route path="ranked" element={<Suspense fallback={<div className="empty-state" role="status">Loading ranked matchmaking…</div>}><RankedPage /></Suspense>} />
     </Route>
+    {KitPreview && <Route path="__kit" element={<Suspense fallback={null}><KitPreview /></Suspense>} />}
     <Route path="*" element={<NotFound />} />
   </Route></Routes></BrowserRouter>
 }

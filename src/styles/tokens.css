@@ -10,6 +10,7 @@
   --color-top: #0e1a2b;
   --color-panel: #101f32;
   --color-panel2: #13253b;
+  --color-grid: #0d1c2e;
   --color-edge: #263c57;
   --color-white: #f6f8ff;
   --color-muted: #96aac3;
@@ -61,7 +62,9 @@
 :root {
   /* Short aliases so component CSS can read like the Figma variables. */
   --bg: var(--color-bg); --top: var(--color-top); --panel: var(--color-panel); --panel2: var(--color-panel2);
-  --edge: var(--color-edge); --white: var(--color-white); --muted: var(--color-muted);
+  --grid: var(--color-grid); --edge: var(--color-edge);
+  /* Darker "pressed" shades used for hard drop shadows under buttons and keys. */
+  --blue-deep: #0a5fa0; --red-deep: #a3202d; --yellow-deep: #a8841a; --ink: #050c16; --ink-deep: #03080f; --white: var(--color-white); --muted: var(--color-muted);
   --blue: var(--color-blue); --red: var(--color-red); --yellow: var(--color-yellow); --green: var(--color-green);
   --purple: var(--color-purple); --orange: var(--color-orange); --cyan: var(--color-cyan);
   --rank-bronze: var(--color-rank-bronze); --rank-silver: var(--color-rank-silver); --rank-platinum: var(--color-rank-platinum);

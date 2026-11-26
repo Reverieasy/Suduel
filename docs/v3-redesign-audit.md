@@ -1,0 +1,88 @@
+# V3 Arcade Redesign: audit and frame map
+
+Source: Figma file `NKTF0YPvaohA9AhBmF46fe`, page **08 · SUDUEL V3 — Arcade Redesign** (`155:2`).
+Rules source of truth: `src/features/battle/rules.ts`.
+
+## Tokens
+
+`src/styles/tokens.css` mirrors the Figma collection "SUDUEL V2 / Arcade". The legacy names
+(`--color-primary`, `--color-border`, …) now point at the V3 tokens, so existing CSS picks them up.
+The only value that changed is the border color: `#29425e` became `--color-edge` `#263c57`.
+
+The Figma collection has **no `grid` variable**. The board draws its lines with `edge` (3px box gaps) and `bg` (1px cell gaps) on `panel` cells.
+
+Fonts: Russo One (display), Oxanium (numbers/UI), JetBrains Mono (small uppercase labels, new), Inter (body).
+Hard shadows: `--shadow-hard*` tokens and the `.hard-shadow*` utilities (0 blur, tint via `--hs-color`).
+
+## Frame → code map
+
+| Frame | Node | Code |
+|---|---|---|
+| Kit | 155:3 | new `src/components/ui/*` (Phase 1) |
+| 01 Landing | 161:469 | `marketing/Landing.tsx` |
+| 02 Battle live | 164:469 | `battle/BattleArena.tsx`, `BattleHud`, `NumberPad`, `OpponentBoard` |
+| 03 Ranked searching | 166:940 | `ranked/RankedPage.tsx` (queued) |
+| 04 / 05 Result victory / defeat | 166:1034 / 166:1195 | `multiplayer/Results.tsx` |
+| 06 Play: modes + room setup | 177:6479 | `marketing/Modes.tsx` + `multiplayer/CreateRoom.tsx` |
+| 07 Private room lobby | 167:1177 | `multiplayer/Lobby.tsx` |
+| 08 Profile | 167:1274 | `profiles/ProfilePage.tsx` |
+| 09 Leaderboard: hall of fame | 202:19344 | `phase4/LeaderboardPage.tsx` |
+| 10 Locker: board skins | 200:18637 | `phase4/LockerPage.tsx` |
+| 11 Shop (coming soon) | 199:17458 | **none**: new page (Phase 4) |
+| 11B Shop priced | 199:18278 | reference only |
+| 12 Community | 169:1886 | `phase4/CommunityPage.tsx` |
+| 13 Sign in | 169:2646 | `auth/AuthPage.tsx` (login) |
+| 14 Sound & Accessibility modal | 177:6597 | `audio/AudioSettings.tsx` |
+| 15–19, 22–24 Battle states | 170:2578 … 176:6606 | `BattleArena`, `ScreenEffects`, `FreezeAtmosphere`, `MatchMenu`, `Race` connection banner |
+| 20 How to Play | 177:6691 | `marketing/InfoPages.tsx` `HowToPlay` |
+| 21 Match history | 172:5083 | Profile "Recent matches" (no separate route) |
+| 30–33 Practice solo / paused / loading / error | 178:6494 … 178:7370 | `sudoku/Practice.tsx` |
+| 34 Features | 179:7416 | `InfoPages.tsx` `Features` |
+| 35 404 | 179:7567 | `InfoPages.tsx` `NotFound` |
+| 36 Error | 179:7610 | `components/ErrorBoundary.tsx` |
+| 37 Loading states | 179:7662 | `App.tsx` Suspense fallbacks |
+| 38–40 Register / forgot / reset | 180:7514 … 180:7614 | `AuthPage.tsx` modes |
+| 41–43 Verify | 180:7662 … 180:7726 | `auth/AuthCallback.tsx` |
+| 44 Public profile | 181:7617 | `phase4/PublicProfilePage.tsx` |
+| 45 Profile edit | 181:8047 | `ProfilePage.tsx` edit form |
+| 50 Classic Race | 182:8111 | `multiplayer/Race.tsx` |
+| 51–53 Ranked ready / found / error | 182:8912 … 182:9123 | `RankedPage.tsx` |
+| 54–56 Room connecting / can't enter / closed | 183:8699 … 183:8816 | `multiplayer/RoomPage.tsx` |
+| 57–61 Intermissions | 183:8865 … 183:11980 | `battle/Intermission.tsx` |
+| 62 / 63 Result draw / classic | 184:11143 / 184:11304 | `Results.tsx` |
+| 64 / 65 Rematch | 184:11475 / 184:11647 | `Results.tsx` rematch panel |
+| 70 Attack Arsenal | 185:11297 | `BattleHud.tsx` `SkillGuide` |
+| 71 Forfeit | 185:11664 | `RoomPage.tsx` confirm |
+| 72 / 73 Leave room host / guest | 185:11961 / 185:12028 | `RoomPage.tsx` confirm |
+| 74 / 75 New puzzle / start over | 185:12095 / 185:12181 | `Practice.tsx` confirm |
+| 76 Grid complete | 185:12264 | `Practice.tsx` result modal |
+| 77 / 81 Chat + new message | 186:13118 / 192:16051 | `multiplayer/RoomChat.tsx` |
+| 78 You left your game | 186:13917 | `multiplayer/ReturnToGame.tsx` |
+| 79 Row celebrations | 186:14044 | `battle/RowCelebration.tsx` |
+| 80 Messages & badges | 186:14824 | alerts, `MistakePressure`, effect badges, `OnlinePlayers`, Shell sign-out error |
+| 90–92 Ranked tiers / rank up / placements | 196:17041 … 197:17419 | **none**: Phase 4 |
+| M/01–M/13 | 187:14186 … 192:16836 | responsive CSS for the same components |
+
+## Code with no design
+
+- Lobby **host settings form** (mode, difficulty, time limit editable in the lobby). Check 07 during Phase 3.
+- **Mobile battle view switch** (`.battle-view-switch`, "your board / rival" toggle). M/05 replaces it with a thumbnail strip.
+- **Rival mistake pressure meter**: the design only shows yours.
+- **Classic Race in-progress results inside a Battle series** (`ROUND RESULTS` heading in `RoomPage`). This is covered by the intermissions.
+- **Community "Discover" and "Weekly event"** panels. The design has Daily Grid and challenge posts instead (concepts).
+- **Locker skin set**: the DB seeds `classic, carbon, mint, solar`. The design shows `Classic Blue, Gold Rush, Void, Arctic, Mint, Inferno`.
+
+## Design with no code
+
+- **Shop** (11): new route.
+- **Rank system** (90–92, Rank Emblem): see the backend findings below.
+- **Q/W/E/R attack hotkeys**: the design shows them on the attack cards and the Read Me mentions them, but **the code has no keyboard shortcuts for attacks**. Only the grid has keys (1–9, arrows, N, Backspace, Ctrl+Z).
+- **Top Bar** shows rating + tier, a friends icon, and nav links **Ranked** and **Shop**. Friends tables exist in the DB, but there's no friends UI.
+- **Match history** as its own screen (21). The code only has the profile panel.
+- **Battle HUD extras**: cells-filled bars, "N LEFT" digit counts on keys, the Tetris energy meter. These are presentation only, derived from the board state.
+
+## Backend findings for Phase 4 (no changes yet)
+
+- `player_ratings` exists: `rating` (default **1000**), `rank_tier`, `ranked_matches`, streaks. Elo K=32 updates per ranked series (`ranked_series_result_fix.sql`).
+- The tier function `private.rank_tier` uses **Bronze <900, Silver 900, Gold 1050, Platinum 1200, Diamond 1400, Master 1600, Legend 1800**. The brief wants Bronze 0–799 … Diamond 1700–1999, plus a top-100 Grandmaster, divisions, placements, a demotion shield and a season reset. The schema has no divisions, placements or shield.
+- Cosmetics: `cosmetic_items`, `player_inventory`, `player_equipped_cosmetics.board_skin_id`, and the RPC `equip_cosmetic` already exist, so equipping skins needs no new tables. Only the skin catalog differs.

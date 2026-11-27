@@ -10,6 +10,7 @@ import LeaderboardPage from '../../src/features/phase4/LeaderboardPage'
 import PublicProfilePage from '../../src/features/phase4/PublicProfilePage'
 import LockerPage from '../../src/features/phase4/LockerPage'
 import CommunityPage from '../../src/features/phase4/CommunityPage'
+import RankedPage from '../../src/features/ranked/RankedPage'
 import '../../src/styles/index.css'
 import '../../src/styles/battle.css'
 import '../../src/styles/arena.css'
@@ -22,5 +23,5 @@ useAuth.setState({ loading: false, session: { user: { id: me.id, email_confirmed
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[params.get('path') ?? '/profile']}><main><Routes>
   <Route path="/profile" element={<ProfilePage />} /><Route path="/profile/edit" element={<ProfileEditPage />} /><Route path="/profile/history" element={<MatchHistoryPage />} />
   <Route path="/leaderboard" element={<LeaderboardPage />} /><Route path="/players/:username" element={<PublicProfilePage />} />
-  <Route path="/locker" element={<LockerPage />} /><Route path="/community" element={<CommunityPage />} />
+  <Route path="/locker" element={<LockerPage />} /><Route path="/community" element={<CommunityPage />} /><Route path="/ranked" element={<RankedPage />} /><Route path="/room/:code" element={<p>ROOM OPENED</p>} />
 </Routes></main></MemoryRouter>)

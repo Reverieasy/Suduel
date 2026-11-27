@@ -56,7 +56,7 @@ export default function LeaderboardPage() {
 
   return <div className="hall">
     <span className="hall-ghost" aria-hidden="true">S01</span>
-    <header className="hall-head"><span className="mono-label yellow">{(season?.name ?? 'SEASON 01').toUpperCase()} · LIVE{daysLeft !== null ? ` · ${daysLeft} ${daysLeft === 1 ? 'DAY' : 'DAYS'} LEFT` : ''}</span><h1>HALL OF FAME</h1></header>
+    <header className="hall-head"><span className="mono-label yellow">{(season?.name ?? 'SEASON 01').toUpperCase()} · LIVE{daysLeft !== null ? ` · ${daysLeft} ${daysLeft === 1 ? 'DAY' : 'DAYS'} LEFT` : ''}</span><h1>HALL OF FAME</h1><nav className="hall-tabs" aria-label="Leaderboard"><span aria-current="page">SEASON</span></nav></header>
     {error && <Alert>{error}</Alert>}
     {!entries.length && !error && <div className="empty-panel"><p>No ranked players yet. Win a ranked series to claim the top spot.</p><Link to="/ranked" className="button">PLAY RANKED</Link></div>}
 

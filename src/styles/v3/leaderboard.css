@@ -73,3 +73,6 @@ a.lb-row:hover { background: var(--panel2); }
   .lb-rank { font-size: 15px; }
   .lb-rating { font-size: 16px; }
 }
+/* Only "Season" until all-time, friends and region data exist. */
+.hall-tabs { display: flex; gap: 6px; margin-top: 18px; }
+.hall-tabs span { padding: 9px 14px; background: var(--white); color: var(--bg); font: 700 11px var(--font-mono); letter-spacing: .12em; border-radius: 2px; }

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, X } from 'lucide-react'
 import { appUrl, backendConfigured, requireBackend } from '../../lib/supabase'
@@ -40,6 +41,7 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [registered, setRegistered] = useState<string | null>(null)
+  const [usernameError, setUsernameError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -48,7 +50,7 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     const username = String(fields.get('username') ?? '').trim()
-    setError(null); setMessage(null)
+    setError(null); setMessage(null); setUsernameError(null)
     if (mode === 'register') {
       const invalid = registrationError(username, email.trim(), password, confirmation)
       if (invalid) { setError(invalid); return }
@@ -58,9 +60,18 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
     try {
       const client = requireBackend()
       if (mode === 'register') {
-        const available = await client.rpc('suduel_username_available', { p_username: username })
-        if (available.error) throw new Error('Could not check your username. Please try again.')
-        if (!available.data) throw new Error('That username is taken. Please choose another.')
+        // Server-side name check (ok | invalid | taken | blocked); falls back to the older availability RPC.
+        // suduel_username_status isn't in the generated types yet.
+        const status = await (client as unknown as SupabaseClient).rpc('suduel_username_status', { p_username: username })
+        if (!status.error) {
+          if (status.data === 'blocked') { setUsernameError('That username isn’t allowed.'); return }
+          if (status.data === 'taken') { setUsernameError('That username is taken. Please choose another.'); return }
+          if (status.data === 'invalid') { setUsernameError('Use 3–20 letters, numbers, or underscores.'); return }
+        } else {
+          const available = await client.rpc('suduel_username_available', { p_username: username })
+          if (available.error) throw new Error('Could not check your username. Please try again.')
+          if (!available.data) { setUsernameError('That username is taken. Please choose another.'); return }
+        }
         const { error: signupError } = await client.auth.signUp({ email: email.trim(), password, options: { data: { username }, emailRedirectTo: appUrl(`/auth/callback?next=${encodeURIComponent(next)}`) } })
         if (signupError) {
           if (signupError.message.includes('Database error')) throw new Error('Your account could not be created. The username may have just been taken; try another.')
@@ -111,7 +122,7 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
       {!resetAvailable && <Alert tone="notice">Open the reset link from your email first, or <Link to="/forgot-password">request a new link</Link>.</Alert>}
       {error && <Alert>{error}</Alert>}
       <form onSubmit={submit} noValidate={false}><fieldset disabled={busy || !backendConfigured || !resetAvailable} className="auth-fieldset">
-        {mode === 'register' && <div className="field"><label htmlFor="username">USERNAME</label><input id="username" name="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" aria-describedby="username-hint" /><small id="username-hint">3–20 letters, numbers or underscores. Shown on leaderboards.</small></div>}
+        {mode === 'register' && <div className={`field${usernameError ? ' field-error' : ''}`}><label htmlFor="username">USERNAME</label><input id="username" name="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" aria-describedby="username-hint" aria-invalid={usernameError ? true : undefined} onChange={() => setUsernameError(null)} /><small id="username-hint">{usernameError ?? '3–20 letters, numbers or underscores. Shown on leaderboards.'}</small></div>}
         {mode !== 'reset' && <div className="field"><label htmlFor="email">EMAIL</label><input id="email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div>}
         {mode !== 'forgot' && <PasswordInput id="password" name="password" label={mode === 'reset' ? 'NEW PASSWORD' : 'PASSWORD'} value={password} onChange={setPassword} minLength={mode === 'login' ? 1 : 10} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} describedBy={mode === 'register' ? 'password-strength' : undefined} />}
         {mode === 'register' && <div className="strength" id="password-strength" aria-live="polite"><span className={`lvl-${level}`}>{[0, 1, 2, 3].map((i) => <i key={i} className={i < level ? 'on' : ''} />)}</span><small>{password ? STRENGTH[level] : '10+ · Aa · 0–9'}</small></div>}

@@ -100,3 +100,12 @@ Hard shadows: `--shadow-hard*` tokens and the `.hard-shadow*` utilities (0 blur,
 
 - ~~`npm test` failed in every suite~~ **Fixed:** the cause was a lowercase Windows drive letter in the cwd (`c:` vs `C:`), which made Vitest load two copies of its runner. `scripts/vitest.mjs` now launches Vitest from a normalized cwd. 54/54 pass.
 - `tests/battle.spec.ts` › "Timer urgency…" fails on `main` too: it expects `timer-normal` at 30.5s remaining.
+
+## Decisions (2026-11-27, later)
+
+- **Name moderation** (`supabase/migrations/20261127120000_name_moderation.sql`): display-name check is required (usernames are locked). `hidden_from_public` is excluded from the public top 10 and the leaderboard; public profile pages stay reachable by link. The leaderboard filter is added in code once the migration is applied.
+- **Leaderboard tabs:** Season only, until all-time, friends or region data exists.
+- **Phase 4 migration proposal must also include:**
+  - `rating_history (user_id, rating, delta, series_id, created_at)`, written after each ranked series. It powers rank arrows, biggest climbers, "▲N this week" and Rating · 30D.
+  - A public results summary (win/loss + date only, no puzzle or move data) so the leaderboard can show last-10 form.
+- **Locker:** built with the 4 skins in the database now (Classic → Classic Blue, Mint, Solar → Gold Rush, Carbon). Void, Arctic and Inferno arrive with Phase 4.

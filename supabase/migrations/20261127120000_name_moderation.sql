@@ -1,5 +1,4 @@
--- PROPOSAL (not applied): name moderation + hide-from-public flag.
--- Review before moving into supabase/migrations.
+-- Name moderation + hide-from-public flag (approved 2026-11-27).
 --
 -- Two kinds of blocklist terms, to avoid "Scunthorpe" false positives:
 --   contains: unambiguous slurs, blocked anywhere in the name (Hitlerfan, xX_n1gg3r_Xx)
@@ -57,7 +56,7 @@ begin
   if (tg_op = 'INSERT' or new.username is distinct from old.username) and private.name_blocked(new.username) then
     raise exception 'USERNAME_NOT_ALLOWED' using errcode = 'P0001', hint = 'That username isn''t allowed';
   end if;
-  -- Recommended: display_name is user-editable and shown publicly (leaderboard, profiles).
+  -- Required: usernames are locked, so display_name is the only player-editable public name.
   if (tg_op = 'INSERT' or new.display_name is distinct from old.display_name) and private.name_blocked(new.display_name) then
     raise exception 'DISPLAY_NAME_NOT_ALLOWED' using errcode = 'P0001', hint = 'That name isn''t allowed';
   end if;

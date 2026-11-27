@@ -1,16 +1,83 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
-import { Check, Lock, Sparkles } from 'lucide-react'
-import { Avatar } from '../../components/Avatar'
+import { Check, Lock } from 'lucide-react'
 import { useAuth } from '../auth/store'
+import { Alert } from '../../components/ui/Feedback'
+import { Loader } from '../../components/ui/Loader'
+import { BoardSkinPreview } from '../../components/ui/BoardSkin'
+import { BOARD_SKINS, isBoardSkin, type BoardSkinId } from '../../components/ui/kit'
+import { Avatar } from '../../components/Avatar'
 import { equipCosmetic, loadLocker } from './api'
+import '../../styles/v3/social.css'
 
-type Item = { id: string; name: string; slug: string; category: string; description: string; preview: Record<string, string>; is_default: boolean }
+type Item = { id: string; name: string; slug: string; category: string; description: string; is_default: boolean }
 type Equipped = { board_skin_id: string | null; title_id: string | null }
+const TABS: [string, string][] = [['board_skin', 'BOARDS'], ['title', 'TITLES'], ['profile_border', 'FRAMES'], ['effect', 'EFFECTS']]
+const RARITY_TONE: Record<string, string> = { DEFAULT: 'tag-muted', RARE: 'tag-blue', EPIC: 'tag-purple', LEGENDARY: 'tag-gold' }
+const date = (iso?: string) => iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null
+
+// Display names follow the V3 catalog by slug (Solar ships as "Gold Rush"); the DB rename comes with Phase 4.
+const displayName = (item: Item) => isBoardSkin(item.slug) ? BOARD_SKINS[item.slug].name : item.name
+
+/** V3 / 10 Locker: loadout preview plus the owned collection. Equipping uses the existing equip_cosmetic RPC. */
 export default function LockerPage() {
-  const { session, profile } = useAuth(); const [tab, setTab] = useState<'board_skin'|'title'>('board_skin'); const [items, setItems] = useState<Item[]>([]); const [owned, setOwned] = useState<Set<string>>(new Set()); const [equipped, setEquipped] = useState<Equipped | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null)
-  useEffect(() => { let disposed=false; if (!session) return; void loadLocker(session.user.id).then((data) => { if (!disposed) { setItems(data.items as Item[]); setOwned(data.owned); setEquipped(data.equipped as Equipped | null) } }).catch((failure) => !disposed && setError(failure instanceof Error ? failure.message : 'Locker unavailable.')).finally(() => !disposed && setLoading(false)); return () => { disposed=true } }, [session])
-  const visible = useMemo(() => items.filter((item) => item.category === tab), [items, tab])
-  async function equip(item: Item) { setError(null); try { await equipCosmetic(item.id); setEquipped((current) => current ? item.category === 'board_skin' ? {...current, board_skin_id:item.id} : {...current, title_id:item.id} : current) } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not equip item.') } }
-  return <div className="container page-content phase4-page"><div className="phase4-heading"><div><span className="eyebrow blue">PLAYER CUSTOMIZATION</span><h1>YOUR LOCKER</h1><p>Equip earned board skins and titles. Gameplay always stays fair.</p></div><Link className="button button-outline" to="/profile">BACK TO PROFILE</Link></div>{error && <p className="form-error" role="alert">{error}</p>}<div className="locker-tabs" role="tablist">{[['board_skin','BOARD SKINS'],['title','TITLES']].map(([value,label]) => <button key={value} className={`button button-small ${tab===value?'':'button-outline'}`} onClick={() => setTab(value as typeof tab)} role="tab" aria-selected={tab===value}>{label}</button>)}</div>{loading ? <p role="status">Loading locker…</p> : <div className="cosmetic-grid">{visible.map((item) => { const isOwned=owned.has(item.id); const isEquipped=tab==='board_skin' ? equipped?.board_skin_id===item.id : equipped?.title_id===item.id; return <article className={`cosmetic-card ${isEquipped?'equipped':''}`} key={item.id}><div className={`cosmetic-preview ${item.slug}`}><span>{tab==='board_skin'?'5 3 7':'SU DU EL'}</span></div><div className="cosmetic-copy"><h2>{item.name}</h2><p>{item.description}</p><button className={`button ${isOwned?'':'button-outline'}`} disabled={!isOwned || isEquipped} onClick={() => void equip(item)}>{isEquipped ? <><Check size={14}/> EQUIPPED</> : isOwned ? 'EQUIP' : <><Lock size={14}/> LOCKED</>}</button></div></article>})}</div>}<div className="nameplate-preview panel"><Avatar name={profile?.username ?? 'PLAYER'} url={profile?.avatar_url}/><div><strong>{profile?.display_name ?? profile?.username ?? 'PLAYER'}</strong><span className="yellow">{items.find((item) => item.id === equipped?.title_id)?.name ?? 'ROOKIE SOLVER'} · {profile?.username ? 'SUDUEL PLAYER' : 'PLAYER'}</span></div><span className="eyebrow">LIVE NAMEPLATE PREVIEW</span><Sparkles size={18} className="yellow"/></div></div>
+  const { session, profile } = useAuth()
+  const [tab, setTab] = useState('board_skin')
+  const [data, setData] = useState<{ items: Item[]; owned: Set<string>; unlockedAt: Map<string, string>; equipped: Equipped | null } | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!session) return
+    let active = true
+    void loadLocker(session.user.id).then((d) => { if (active) setData({ items: d.items as Item[], owned: d.owned, unlockedAt: d.unlockedAt, equipped: d.equipped as Equipped | null }) }).catch((failure) => { if (active) setError(failure instanceof Error ? failure.message : 'Locker unavailable.') })
+    return () => { active = false }
+  }, [session])
+  const tabs = useMemo(() => TABS.filter(([category]) => data?.items.some((i) => i.category === category)), [data])
+  const visible = useMemo(() => (data?.items ?? []).filter((i) => i.category === tab).sort((a, b) => Number(b.is_default) - Number(a.is_default) || Number(data!.owned.has(b.id)) - Number(data!.owned.has(a.id))), [data, tab])
+  if (!data) return error ? <div className="locker-v3"><Alert>{error}</Alert></div> : <Loader label="LOADING LOCKER…" />
+  const equippedId = tab === 'board_skin' ? data.equipped?.board_skin_id : tab === 'title' ? data.equipped?.title_id : null
+  const current = visible.find((i) => i.id === selected) ?? visible.find((i) => i.id === equippedId) ?? visible[0]
+  const ownedCount = visible.filter((i) => data.owned.has(i.id)).length
+  async function equip(item: Item) {
+    setError(null); setBusy(true)
+    try {
+      await equipCosmetic(item.id)
+      setData((d) => d && { ...d, equipped: { board_skin_id: d.equipped?.board_skin_id ?? null, title_id: d.equipped?.title_id ?? null, ...(item.category === 'board_skin' ? { board_skin_id: item.id } : { title_id: item.id }) } })
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not equip item.') } finally { setBusy(false) }
+  }
+  const skinOf = (item: Item): BoardSkinId => isBoardSkin(item.slug) ? item.slug : 'classic'
+  const rarity = (item: Item) => isBoardSkin(item.slug) ? BOARD_SKINS[item.slug].rarity : item.is_default ? 'DEFAULT' : 'RARE'
+  const isOwned = current ? data.owned.has(current.id) : false
+  const isEquipped = current?.id === equippedId
+
+  return <div className="locker-v3">
+    <header className="social-head"><span className="mono-label yellow">LOADOUT</span><h1>LOCKER</h1></header>
+    {error && <Alert>{error}</Alert>}
+    <div className="locker-grid">
+      {current && <section className={`locker-preview rarity-${rarity(current).toLowerCase()}`} aria-label={`${displayName(current)} preview`}>
+        <div className="locker-preview-top"><span className="mono-label">PREVIEW</span><span className={`tag ${RARITY_TONE[rarity(current)]}`}>{rarity(current)}</span></div>
+        {tab === 'board_skin'
+          ? <BoardSkinPreview skin={skinOf(current)} label={`${displayName(current)} board skin preview`} />
+          : <div className="nameplate"><Avatar name={profile?.username ?? 'PLAYER'} url={profile?.avatar_url} size={64} /><div><strong>{(profile?.display_name ?? 'PLAYER').toUpperCase()}</strong><span className="tag tag-gold">{displayName(current).toUpperCase()}</span></div></div>}
+        <h2>{displayName(current).toUpperCase()}</h2>
+        <p>{isOwned ? `Owned${date(data.unlockedAt.get(current.id)) ? ` · unlocked ${date(data.unlockedAt.get(current.id))}` : ''}` : current.description}</p>
+        <button className="button button-gold" disabled={!isOwned || isEquipped || busy} onClick={() => void equip(current)}>{isEquipped ? <><Check size={16} aria-hidden="true" /> EQUIPPED</> : isOwned ? (tab === 'board_skin' ? 'EQUIP SKIN' : 'EQUIP TITLE') : <><Lock size={16} aria-hidden="true" /> NOT OWNED</>}</button>
+      </section>}
+      <section className="locker-collection" aria-label="Collection">
+        <div className="locker-tabs-row">
+          <div role="tablist" aria-label="Cosmetic type" className="locker-tabs-v3">{tabs.map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} className={tab === value ? 'is-on' : ''} onClick={() => { setTab(value); setSelected(null) }}>{label}</button>)}</div>
+          <span className="mono-label">{ownedCount} / {visible.length} OWNED</span>
+        </div>
+        <ul className={`locker-items cat-${tab}`}>{visible.map((item) => {
+          const owned = data.owned.has(item.id), equipped = item.id === equippedId, isSelected = item.id === current?.id
+          return <li key={item.id}><button className={`locker-item${isSelected ? ' is-selected' : ''}${owned ? '' : ' is-locked'}`} aria-pressed={isSelected} onClick={() => setSelected(item.id)}>
+            {tab === 'board_skin' ? <span className="locker-thumb"><BoardSkinPreview skin={skinOf(item)} label={displayName(item)} />{!owned && <span className="lock-badge" aria-hidden="true"><Lock size={18} /></span>}{equipped && <span className="equipped-badge" aria-hidden="true"><Check size={18} /></span>}</span>
+              : <span className="title-chip"><span className={`tag ${owned ? 'tag-gold' : 'tag-muted'}`}>{displayName(item).toUpperCase()}</span></span>}
+            <strong>{displayName(item).toUpperCase()}</strong>
+            <small className={equipped ? 'green' : isSelected ? 'yellow' : owned ? 'blue' : ''}>{equipped ? 'EQUIPPED' : isSelected ? 'SELECTED' : owned ? 'OWNED' : 'NOT OWNED'}</small>
+          </button></li>
+        })}</ul>
+      </section>
+    </div>
+  </div>
 }

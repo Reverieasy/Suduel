@@ -9,11 +9,12 @@ export async function loadLocker(userId: string) {
   const db = client()
   const [items, inventory, equipped] = await Promise.all([
     db.from('cosmetic_items').select('*').order('category').order('name'),
-    db.from('player_inventory').select('item_id').eq('user_id', userId),
+    db.from('player_inventory').select('item_id,unlocked_at').eq('user_id', userId),
     db.from('player_equipped_cosmetics').select('*').eq('user_id', userId).maybeSingle(),
   ])
   if (items.error || inventory.error || equipped.error) throw new Error('The locker could not be loaded.')
-  return { items: items.data ?? [], owned: new Set((inventory.data ?? []).map((item) => item.item_id)), equipped: equipped.data }
+  const rows = (inventory.data ?? []) as { item_id: string; unlocked_at: string }[]
+  return { items: items.data ?? [], owned: new Set(rows.map((item) => item.item_id)), unlockedAt: new Map(rows.map((item) => [item.item_id, item.unlocked_at])), equipped: equipped.data }
 }
 
 export async function equipCosmetic(itemId: string) {

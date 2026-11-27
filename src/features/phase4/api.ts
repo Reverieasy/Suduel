@@ -51,3 +51,32 @@ export async function loadPublicTopPlayers() {
   if (error) throw new Error('Public standings are unavailable.')
   return (data ?? []) as PublicTopPlayer[]
 }
+
+export type LeaderboardExtras = { stats: Map<string, { wins: number; losses: number; total: number }>; titles: Map<string, string> }
+/** Win/loss records (player_stats) and equipped title names for leaderboard rows. Missing data is simply absent. */
+export async function loadLeaderboardExtras(userIds: string[]): Promise<LeaderboardExtras> {
+  const db = client()
+  const stats = new Map<string, { wins: number; losses: number; total: number }>(), titles = new Map<string, string>()
+  if (!userIds.length) return { stats, titles }
+  const [s, e] = await Promise.all([
+    db.from('player_stats').select('user_id,wins,losses,total_matches').in('user_id', userIds),
+    db.from('player_equipped_cosmetics').select('user_id,title_id').in('user_id', userIds).not('title_id', 'is', null),
+  ])
+  for (const r of (s.data ?? []) as { user_id: string; wins: number; losses: number; total_matches: number }[]) stats.set(r.user_id, { wins: r.wins, losses: r.losses, total: r.total_matches })
+  const titleIds = [...new Set(((e.data ?? []) as { title_id: string }[]).map((r) => r.title_id))]
+  if (titleIds.length) {
+    const items = ((await db.from('cosmetic_items').select('id,name').in('id', titleIds)).data ?? []) as { id: string; name: string }[]
+    for (const r of (e.data ?? []) as { user_id: string; title_id: string }[]) { const name = items.find((i) => i.id === r.title_id)?.name; if (name) titles.set(r.user_id, name) }
+  }
+  return { stats, titles }
+}
+
+/** 1-based rank among ranked players (ranked_matches > 0), or null if the player is unranked or the count fails. */
+export async function loadMyRank(userId: string): Promise<{ rank: number; rating: number; tier: string } | null> {
+  const db = client()
+  const mine = await db.from('player_ratings').select('rating,rank_tier,ranked_matches').eq('user_id', userId).maybeSingle()
+  const row = mine.data as { rating: number; rank_tier: string; ranked_matches: number } | null
+  if (!row || !row.ranked_matches) return null
+  const { count, error } = await db.from('player_ratings').select('user_id', { count: 'exact', head: true }).gt('ranked_matches', 0).gt('rating', row.rating)
+  return error || count === null ? null : { rank: count + 1, rating: row.rating, tier: row.rank_tier }
+}

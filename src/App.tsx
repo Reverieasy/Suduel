@@ -14,6 +14,8 @@ const Practice = lazy(() => import('./features/sudoku/Practice'))
 const CreateRoom = lazy(() => import('./features/multiplayer/CreateRoom'))
 const RoomPage = lazy(() => import('./features/multiplayer/RoomPage'))
 const ProfilePage = lazy(() => import('./features/profiles/ProfilePage'))
+const ProfileEditPage = lazy(() => import('./features/profiles/ProfileEditPage'))
+const MatchHistoryPage = lazy(() => import('./features/profiles/MatchHistoryPage'))
 const LockerPage = lazy(() => import('./features/phase4/LockerPage'))
 const LeaderboardPage = lazy(() => import('./features/phase4/LeaderboardPage'))
 const CommunityPage = lazy(() => import('./features/phase4/CommunityPage'))
@@ -38,6 +40,8 @@ export default function App() {
       <Route path="rooms/new" element={<Suspense fallback={<Loader label="LOADING ROOMS…" />}><CreateRoom /></Suspense>} />
       <Route path="room/:code" element={<Suspense fallback={<Loader label="LOADING ROOM…" />}><RoomPage /></Suspense>} />
       <Route path="profile" element={<Suspense fallback={<Loader label="LOADING PROFILE…" />}><ProfilePage /></Suspense>} />
+      <Route path="profile/edit" element={<Suspense fallback={<Loader label="LOADING PROFILE…" />}><ProfileEditPage /></Suspense>} />
+      <Route path="profile/history" element={<Suspense fallback={<Loader label="LOADING HISTORY…" />}><MatchHistoryPage /></Suspense>} />
       <Route path="locker" element={<Suspense fallback={<Loader label="LOADING LOCKER…" />}><LockerPage /></Suspense>} />
       <Route path="leaderboard" element={<Suspense fallback={<Loader label="LOADING LEADERBOARD…" />}><LeaderboardPage /></Suspense>} />
       <Route path="community" element={<Suspense fallback={<Loader label="LOADING COMMUNITY…" />}><CommunityPage /></Suspense>} />

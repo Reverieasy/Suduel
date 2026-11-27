@@ -418,3 +418,20 @@ input.toggle:disabled, .toggle-setting input[type=checkbox]:disabled { opacity: 
   .button, .attack-card, .number-pad button { transition: none; }
   .button:active:not(:disabled), .attack-card:active:not(:disabled), .number-pad button:active:not(:disabled) { transform: none; }
 }
+
+/* ── Utilities ──────────────────────────────────────────────────────── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.mono-label { font: 700 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.mono-label.yellow { color: var(--yellow); } .mono-label.green { color: var(--green); } .mono-label.red { color: var(--red); } .mono-label.blue { color: var(--blue); }
+
+/* ── Loader (V3 / 37) ───────────────────────────────────────────────── */
+.v3-loader { display: grid; justify-items: center; align-content: center; gap: 18px; padding: 48px 16px; text-align: center; }
+.v3-loader.is-page { min-height: calc(100dvh - 72px - 110px); }
+.loader-grid { display: grid; grid-template-columns: repeat(3, 22px); gap: 3px; padding: 3px; background: var(--edge); border-radius: 2px; }
+.loader-grid i { width: 22px; height: 22px; background: var(--panel); animation: loader-fill 1.6s steps(1) infinite; }
+.loader-grid i:nth-child(3n+1) { --fill: var(--blue); } .loader-grid i:nth-child(3n+2) { --fill: var(--red); } .loader-grid i:nth-child(3n) { --fill: var(--yellow); }
+.loader-grid i:nth-child(4), .loader-grid i:nth-child(8) { --fill: var(--cyan); }
+@keyframes loader-fill { 0% { background: var(--panel); } 40%, 85% { background: var(--fill); } }
+.v3-loader strong { font: 400 30px var(--font-arcade); letter-spacing: .03em; color: var(--white); }
+.v3-loader small { font: 700 10px var(--font-mono); letter-spacing: .12em; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .loader-grid i { animation: none; background: var(--fill); } }

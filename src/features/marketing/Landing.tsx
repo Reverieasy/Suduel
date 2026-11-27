@@ -1,10 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Zap } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { MusicToggle } from '../audio/BackgroundMusic'
 import { OnlineCount, OnlinePlayersLabel } from '../presence/OnlinePlayers'
 import { useAuth } from '../auth/store'
-import { loadLeaderboard, type LeaderboardEntry } from '../phase4/api'
+import { loadLeaderboard, loadPublicTopPlayers } from '../phase4/api'
 import { DEFAULT_BATTLE_RULES, SKILLS, type Skill } from '../battle/rules'
 import { MiniBoard } from '../../components/ui/BoardSkin'
 import { CostBlocks } from '../../components/ui/Attack'
@@ -13,19 +13,6 @@ import '../../styles/v3/landing.css'
 
 const rules = DEFAULT_BATTLE_RULES
 const seconds = (ms: number) => `${ms / 1000}`
-
-// Feature cards are still used by the Features page until its own V3 pass (Phase 2, group 2).
-const featureCards = [
-  { symbol: 'VS', title: 'REAL-TIME RACES', description: 'Go head-to-head with a friend on the same Sudoku puzzle.', color: 'blue', phase: 'PRIVATE CLASSIC RACE' },
-  { symbol: 'zap', title: 'SEND ATTACKS', description: 'Complete rows and boxes to charge tactical disruptions.', color: 'red', phase: 'BATTLE / PRIVATE 1V1' },
-  { symbol: '2P', title: 'PLAY WITH FRIENDS', description: 'Create a private room and compete with someone you know.', color: 'yellow', phase: 'VERIFIED ACCOUNTS · PRIVATE ROOMS' },
-]
-export function FeatureCards() {
-  return <div className="feature-grid">{featureCards.map((feature) => <article className={`feature-card accent-${feature.color}`} key={feature.title}>
-    <div className="feature-symbol">{feature.symbol === 'zap' ? <Zap size={46} strokeWidth={1.8} /> : feature.symbol}</div>
-    <h2>{feature.title}</h2><p>{feature.description}</p><span className="feature-line" /><span className="feature-phase">{feature.phase}</span>
-  </article>)}</div>
-}
 
 // Decorative boards for the hero duel (sample digits; negative = player entry).
 const YOUR_BOARD = [0, 0, -4, 6, 7, 0, -9, 1, 2, -6, 7, 2, 0, 0, -5, 3, 4, 0, 1, 9, 0, -3, -4, 2, 0, 0, -7, 0, 0, 0, -9, 7, 6, 0, -2, 3, -4, 2, 6, 0, 0, -3, 7, 9, 0, 7, 1, 0, 0, -2, 4, 8, 0, -6, 0, 0, -1, 5, 3, 0, 0, -8, 4, 2, -8, 7, 0, 0, -9, 6, 3, 0, 3, 4, 0, 0, 0, -8, 6, 1, -9]
@@ -44,24 +31,34 @@ const ARSENAL: Record<Skill, { kicker: string; text: string }> = {
   shield: { kicker: 'FULL BANK', text: `Blocks the next attack that lands within ${seconds(rules.skills.shield.durationMs)} seconds.` },
 }
 // Real rules instead of sample match events (no fake player activity).
+// TODO(ticker): swap in real recent ranked results once a public recent-results feed exists.
 const TICKER = ['FIRST TO FILL WINS', `ROW +${rules.rewards.row} · BOX +${rules.rewards.box} ENERGY`, 'FOG HIDES THEIR BOARD', 'FREEZE LOCKS THEIR INPUT', 'SHIELD BLOCKS ONE ATTACK', 'BEST OF THREE', 'DRAWS REPLAY ON A FRESH GRID']
 const ORDINAL = ['1ST', '2ND', '3RD', '4TH', '5TH']
 
+type ScoreRow = { username: string; rating: number }
+
+/**
+ * Top 5 of the public top-10 RPC (username + rating only), readable by guests.
+ * Until that RPC is deployed: signed-in players fall back to the leaderboard query; guests don't see the section.
+ */
 function HighScores() {
   const session = useAuth((s) => s.session)
-  const [rows, setRows] = useState<LeaderboardEntry[] | null>(null)
+  const [rows, setRows] = useState<ScoreRow[] | null | 'hidden'>(null)
   useEffect(() => {
-    if (!session) return
     let active = true
-    void loadLeaderboard().then((data) => { if (active) setRows(data.filter((e) => e.profiles?.username).slice(0, 5)) }).catch(() => { if (active) setRows([]) })
+    const fromLeaderboard = () => loadLeaderboard().then((data) => data.filter((e) => e.profiles?.username).map((e) => ({ username: e.profiles!.username, rating: e.rating })))
+    void loadPublicTopPlayers()
+      .catch(() => session ? fromLeaderboard() : Promise.reject(new Error('hidden')))
+      .then((data) => { if (active) setRows(data.slice(0, 5)) })
+      .catch(() => { if (active) setRows(session ? [] : 'hidden') })
     return () => { active = false }
   }, [session])
-  const shown = session ? rows : null
+  if (rows === 'hidden') return null
   return <section className="high-scores" aria-labelledby="high-scores-title">
     <header><h2 id="high-scores-title">HIGH SCORES</h2><span className="mono-label green">SEASON 01 · LIVE</span></header>
-    <ol>{shown && shown.length ? shown.map((e, i) => <li key={e.user_id} className={i === 0 ? 'is-first' : ''}>
-      <Link to={`/players/${encodeURIComponent(e.profiles!.username)}`}><span className="hs-place">{ORDINAL[i]}</span><span className="hs-name">{e.profiles!.username.toUpperCase()}</span><span className="hs-meta">{e.ranked_matches} MATCHES</span><span className="hs-rating">{e.rating.toLocaleString('en-US')}</span></Link>
-    </li>) : <li className="hs-empty">{!session ? <><span>Season standings are visible to signed-in players.</span><Link to="/login?next=%2Fleaderboard" className="text-link">LOG IN <ArrowRight size={14} /></Link></> : shown ? <span>No ranked players yet. Be the first.</span> : <span role="status">Loading standings…</span>}</li>}</ol>
+    <ol>{rows && rows.length ? rows.map((e, i) => <li key={e.username} className={i === 0 ? 'is-first' : ''}>
+      <Link to={`/players/${encodeURIComponent(e.username)}`}><span className="hs-place">{ORDINAL[i]}</span><span className="hs-name">{e.username.toUpperCase()}</span><span className="hs-rating">{e.rating.toLocaleString('en-US')}</span></Link>
+    </li>) : <li className="hs-empty">{rows ? <span>No ranked players yet. Be the first.</span> : <span role="status">Loading standings…</span>}</li>}</ol>
   </section>
 }
 

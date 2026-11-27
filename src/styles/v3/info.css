@@ -1,0 +1,136 @@
+/* V3 / 20 HOW TO PLAY, 34 FEATURES, 35 404, 36 ERROR. */
+.info-page { width: min(1200px, calc(100% - 32px)); margin: 44px auto 72px; display: grid; gap: 44px; }
+.info-head { display: grid; gap: 6px; }
+.info-head.split { grid-template-columns: 1fr auto; align-items: end; }
+.info-head.split > p { width: min(560px, 100%); padding-bottom: 14px; font: 400 17px var(--font-sans); color: var(--muted); }
+.info-page h1 { font: 400 56px/1.1 var(--font-arcade); color: var(--white); }
+.info-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.info-cta p { font: 600 15px var(--font-sans); color: var(--white); }
+.tone-blue { --tone: var(--blue); } .tone-yellow { --tone: var(--yellow); } .tone-red { --tone: var(--red); } .tone-purple { --tone: var(--purple); }
+.tone-cyan { --tone: var(--cyan); } .tone-green { --tone: var(--green); } .tone-orange { --tone: var(--orange); }
+
+/* How to play: rule cards */
+.rule-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; list-style: none; margin: 0; padding: 0; }
+.rule-card { display: flex; flex-direction: column; gap: 20px; min-height: 500px; padding: 22px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; }
+.rule-top { display: flex; justify-content: space-between; align-items: center; }
+.rule-n { display: grid; place-items: center; width: 40px; height: 40px; background: var(--tone); color: var(--bg); font: 400 20px var(--font-arcade); }
+.rule-top .mono-label { font-size: 10px; color: var(--muted); }
+.rule-visual { display: grid; place-items: center; min-height: 180px; padding: 16px; background: var(--bg); }
+.rule-visual.stack { gap: 14px; }
+.rule-visual.stack .attack-card { margin: 0; box-shadow: none; }
+.rule-card h2 { font: 400 22px/1.15 var(--font-arcade); letter-spacing: .03em; color: var(--white); }
+.rule-card p { font: 400 14px/1.5 var(--font-sans); color: var(--muted); }
+.mini-3x3 { display: grid; grid-template-columns: repeat(3, 42px); grid-auto-rows: 42px; gap: 2px; padding: 2px; background: var(--edge); }
+.mini-3x3 i { display: grid; place-items: center; background: var(--panel); font: 700 18px var(--font-game); font-style: normal; color: var(--white); }
+.mini-3x3 i.hl { background: color-mix(in srgb, var(--blue) 40%, var(--panel)); color: var(--blue); }
+.energy-rows { display: grid; gap: 8px; }
+.energy-rows > span { display: grid; grid-template-columns: 90px 50px 30px; align-items: center; gap: 4px; }
+.energy-rows b { font: 700 11px var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+.energy-rows > span > span { display: flex; gap: 3px; justify-content: flex-end; }
+.energy-rows i { width: 20px; height: 20px; background: var(--yellow); }
+.energy-rows em { font: 700 17px var(--font-game); font-style: normal; color: var(--yellow); }
+
+/* How to play: arsenal table */
+.arsenal-table { background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; }
+.arsenal-table header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--edge); }
+.arsenal-table h2 { font: 400 22px var(--font-arcade); letter-spacing: .03em; color: var(--white); }
+.arsenal-table header .mono-label { font-size: 10px; color: var(--muted); }
+.arsenal-table table { width: 100%; border-collapse: collapse; }
+.arsenal-table tr + tr { border-top: 1px solid var(--edge); }
+.arsenal-table th, .arsenal-table td { padding: 16px 24px; text-align: left; vertical-align: middle; }
+.arsenal-table th { width: 26%; font: 400 18px var(--font-arcade); letter-spacing: .04em; color: var(--white); }
+.arsenal-table th i { display: inline-block; width: 5px; height: 26px; margin-right: 22px; vertical-align: middle; background: var(--attack); }
+.arsenal-table td:nth-child(2) { width: 24%; }
+.arsenal-table .cost-blocks i { width: 13px; height: 9px; }
+.cost-label { margin-left: 60px; font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--yellow); }
+.arsenal-table td:nth-child(2) { white-space: nowrap; }
+.arsenal-table .dur { width: 10%; font: 700 18px var(--font-game); color: var(--white); }
+.arsenal-table td:last-child { font: 400 15px var(--font-sans); color: var(--muted); }
+
+.rule-notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 20px 0 0; padding: 0; }
+.rule-notes li { min-height: 150px; padding: 20px 22px; background: var(--panel); border-left: 4px solid var(--tone); border-radius: 2px; }
+.rule-notes h3 { margin-bottom: 8px; font: 400 18px var(--font-arcade); letter-spacing: .03em; color: var(--tone); }
+.rule-notes p { font: 400 14px/1.5 var(--font-sans); color: var(--muted); }
+
+/* Features: nine cells */
+.features-page .info-head h1 { font-size: 58px; line-height: 1.08; }
+.feature-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; margin: 24px 0 0; list-style: none; background: var(--edge); border-radius: 4px; }
+.feature-cells li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 260px; padding: 28px; background: var(--panel); }
+.feature-cells li > i { position: absolute; left: 28px; top: 50px; width: 28px; height: 6px; background: var(--tone); }
+.cell-n { position: absolute; right: 26px; top: 20px; font: 400 64px/1 var(--font-arcade); color: transparent; -webkit-text-stroke: 1.5px var(--edge); }
+.feature-cells h2 { font: 400 24px var(--font-arcade); letter-spacing: .03em; color: var(--white); }
+.feature-cells p { margin-top: 8px; max-width: 330px; font: 400 15px/1.5 var(--font-sans); color: var(--muted); }
+.feature-cells .feature-vs { justify-content: center; align-items: center; gap: 6px; background: var(--yellow); }
+.feature-vs strong { font: 400 96px/1 var(--font-arcade); color: var(--bg); }
+.feature-vs span { font: 700 11px var(--font-mono); letter-spacing: .14em; color: var(--bg); }
+.roadmap { display: grid; gap: 6px; margin-top: 20px; }
+.roadmap h2 { font: 400 52px var(--font-arcade); color: var(--white); }
+.roadmap ol { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin: 72px 0 24px; padding: 0; list-style: none; }
+.roadmap ol::before { content: ''; position: absolute; top: 21px; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--yellow) 0 80%, var(--edge) 80%); }
+.roadmap li { position: relative; display: grid; justify-items: start; gap: 10px; }
+.road-n { display: grid; place-items: center; width: 46px; height: 46px; background: var(--yellow); color: var(--bg); font: 400 16px var(--font-arcade); box-shadow: 4px 4px 0 0 var(--yellow-deep); }
+.roadmap .is-next .road-n { background: var(--bg); color: var(--yellow); border: 3px solid var(--yellow); box-shadow: none; }
+.roadmap li .tag { margin-top: 12px; }
+.roadmap h3 { font: 400 21px var(--font-arcade); color: var(--white); }
+.roadmap .is-next h3 { color: var(--muted); }
+.roadmap p { font: 400 14px/1.45 var(--font-sans); color: var(--muted); }
+
+/* 404 / Error */
+.status-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 80px; min-height: calc(100dvh - 72px - 110px - 116px); margin-top: 32px; }
+.status-art { position: relative; justify-self: center; display: grid; grid-template-columns: repeat(3, 130px); grid-auto-rows: 130px; gap: 3px; padding: 3px; background: var(--edge); border-radius: 2px; transform: rotate(3deg); }
+.status-art i { display: grid; place-items: center; background: var(--panel); font: 400 64px var(--font-arcade); font-style: normal; color: var(--white); }
+.status-art i.blue { color: var(--blue); } .status-art i.red { color: var(--red); } .status-art i.yellow { color: var(--yellow); }
+.status-art i.gap { background: var(--bg); outline: 3px dashed var(--yellow); outline-offset: -8px; }
+.art-conflict { transform: rotate(-3deg); }
+.art-conflict i.clash { background: color-mix(in srgb, var(--red) 28%, var(--panel)); color: var(--red); }
+.art-conflict b { position: absolute; left: 50%; bottom: -46px; padding: 10px 18px; background: var(--red); color: var(--bg); font: 400 32px var(--font-arcade); transform: translateX(-30%) rotate(8deg); box-shadow: 5px 5px 0 0 var(--ink-deep); }
+.status-copy { display: grid; gap: 18px; justify-items: start; }
+.status-copy h1 { font-size: 72px; line-height: 1.02; }
+.status-copy p { max-width: 520px; font: 400 16px/1.6 var(--font-sans); color: var(--muted); }
+.error-id { font: 500 11px var(--font-mono); letter-spacing: .06em; color: var(--muted); }
+
+@media (max-width: 1100px) {
+  .rule-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rule-card { min-height: 0; }
+  .rule-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roadmap ol { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 40px; }
+  .roadmap ol::before { display: none; }
+}
+@media (max-width: 800px) {
+  .status-page { grid-template-columns: 1fr; gap: 56px; }
+  .status-art { grid-template-columns: repeat(3, 80px); grid-auto-rows: 80px; }
+  .status-art i { font-size: 40px; }
+  .feature-cells { grid-template-columns: 1fr 1fr; }
+  .feature-cells .feature-vs { grid-column: 1 / -1; min-height: 160px; order: -1; }
+}
+@media (max-width: 600px) {
+  .info-page { margin-top: 28px; gap: 32px; }
+  .info-page h1, .features-page .info-head h1 { font-size: 36px; }
+  .info-head.split { grid-template-columns: 1fr; }
+  .info-head.split > p { padding: 0; font-size: 15px; }
+  .rule-cards, .rule-notes, .feature-cells { grid-template-columns: 1fr; }
+  .rule-notes li { min-height: 0; }
+  .feature-cells li { min-height: 180px; padding: 22px; }
+  .feature-cells li > i { left: 22px; top: 30px; }
+  .roadmap h2 { font-size: 32px; }
+  .roadmap ol { grid-template-columns: 1fr 1fr; margin-top: 32px; }
+  .arsenal-table th, .arsenal-table td { padding: 12px 14px; }
+  .arsenal-table tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; }
+  .arsenal-table th { width: auto; font-size: 16px; }
+  .arsenal-table th i { margin-right: 12px; }
+  .arsenal-table td:nth-child(2) { width: auto; text-align: right; }
+  .arsenal-table .cost-blocks { display: none; }
+  .cost-label { margin: 0; }
+  .arsenal-table .dur { width: auto; }
+  .arsenal-table td:last-child { grid-column: 1 / -1; padding-top: 0; font-size: 14px; }
+  .status-copy h1 { font-size: 44px; }
+  .status-art { grid-template-columns: repeat(3, 68px); grid-auto-rows: 68px; }
+  .art-conflict b { font-size: 22px; bottom: -34px; }
+  .info-cta .button { flex: 1 1 100%; }
+}
+/* Refinements: full-width rule-3 cards; aligned energy labels. */
+.rule-visual.stack { justify-items: stretch; padding: 14px; }
+.rule-visual.stack .attack-text small { white-space: normal; }
+.arsenal-table td:nth-child(2) { display: flex; align-items: center; gap: 0; }
+.arsenal-table td:nth-child(2) .cost-blocks { width: 130px; }
+.arsenal-table td:nth-child(2) .cost-label { margin-left: 0; }

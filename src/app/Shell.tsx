@@ -8,6 +8,7 @@ import { useAuth } from '../features/auth/store'
 import { AudioSettings } from '../features/audio/AudioSettings'
 import { requireBackend } from '../lib/supabase'
 import { ReturnToGame } from '../features/multiplayer/ReturnToGame'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { tierTone, useMyRating } from '../features/ranked/useMyRating'
 
 type NavItem = { to: string; label: string; bar?: 'yellow' | 'green' }
@@ -98,7 +99,7 @@ export function Shell() {
     </header>
     {soundSettings && <AudioSettings onClose={() => setSoundSettings(false)} />}
     {signoutError && <div className="toast-slot"><Alert tone="error">{signoutError}</Alert></div>}
-    <main id="main" ref={main} tabIndex={-1}><Outlet /></main>
+    <main id="main" ref={main} tabIndex={-1}><ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary></main>
     <ReturnToGame/>
     <footer className="site-footer"><Link to="/" aria-label="SUDUEL home"><Wordmark /></Link>
       <nav aria-label="Footer">{footerLinks.map((link) => <Link key={link.to} to={link.to}>{link.label}</Link>)}</nav>

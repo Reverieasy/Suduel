@@ -43,3 +43,11 @@ export async function toggleReaction(postId: string, userId: string, reacted: bo
   const result = reacted ? await db.from('post_reactions').delete().eq('post_id', postId).eq('user_id', userId) : await db.from('post_reactions').insert({ post_id: postId, user_id: userId })
   if (result.error) throw new Error(result.error.message)
 }
+
+export type PublicTopPlayer = { username: string; rating: number }
+/** Public top 10 (username + rating only) via the public_top_players RPC. Throws if the RPC is unavailable. */
+export async function loadPublicTopPlayers() {
+  const { data, error } = await client().rpc('public_top_players')
+  if (error) throw new Error('Public standings are unavailable.')
+  return (data ?? []) as PublicTopPlayer[]
+}

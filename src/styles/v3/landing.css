@@ -112,7 +112,7 @@
 .high-scores h2 { font: 400 36px var(--font-arcade) !important; letter-spacing: .04em; }
 .high-scores .mono-label { font-size: 12px; letter-spacing: .1em; margin-top: 14px; }
 .high-scores ol { list-style: none; margin: 0; padding: 0; }
-.high-scores li:not(.hs-empty) > a { display: grid; grid-template-columns: 80px 1fr 110px 90px; align-items: center; min-height: 60px; padding: 0 20px; background: var(--panel); }
+.high-scores li:not(.hs-empty) > a { display: grid; grid-template-columns: 80px 1fr 110px; align-items: center; min-height: 60px; padding: 0 20px; background: var(--panel); }
 .high-scores li:nth-child(odd):not(.is-first) > a { background: var(--panel2); }
 .high-scores li:hover > a { filter: brightness(1.15); }
 .hs-place { font: 700 16px var(--font-mono); color: var(--muted); }
@@ -191,3 +191,5 @@
   .arsenal, .landing-finale { display: none; }
   .landing { padding-bottom: 32px; }
 }
+/* Guests without the public standings RPC: the CTA stands alone. */
+.landing-finale:not(:has(.high-scores)) { grid-template-columns: minmax(0, 620px); justify-content: center; }

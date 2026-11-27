@@ -7,7 +7,7 @@ import { BattleHud } from '../battle/BattleHud'
 import { AttackFlights, BattleAnnouncements, ScreenEffects } from '../battle/ScreenEffects'
 import { MatchTimer } from '../battle/MatchTimer'
 import { NumberPad } from '../battle/NumberPad'
-import { unitCells, validKeypad } from '../battle/rules'
+import { DISCONNECT_GRACE_MS, unitCells, validKeypad } from '../battle/rules'
 import { useFeedback } from '../battle/feedback'
 import { audioManager } from '../audio/manager'
 
@@ -46,7 +46,7 @@ export function Race({ snapshot: s, userId, now, busy, online, command, forfeit 
   const immune = Date.parse(s.battle?.players.find((p) => p.user_id === userId)?.freeze_immunity_until ?? '') > now && !frozen
   return <><MatchTimer snapshot={s} now={now} userId={userId} />
     <div className="opponent-compact"><span className="red">OPPONENT / {rival.username}</span><strong>{rivalPercent}%</strong><progress max={100} value={rivalPercent} aria-label="Opponent progress" /></div>
-    {offlineFor > 15000 && <p className="connection-banner" role="status">Your opponent’s connection was interrupted. {Math.max(0, Math.ceil((45000 - offlineFor) / 1000))}s grace remaining. The server will decide the result.</p>}
+    {offlineFor > 15000 && <p className="connection-banner" role="status">Your opponent’s connection was interrupted. {Math.max(0, Math.ceil((DISCONNECT_GRACE_MS - offlineFor) / 1000))}s grace remaining. The server will decide the result.</p>}
     <div className="race-arena"><AttackFlights matchId={match.id} /><section className="panel race-panel"><PlayerHeader player={me} percent={myPercent} /><progress max={100} value={myPercent} aria-label="Your progress" />
       <div className="race-grid-wrap"><SudokuGrid clues={match.clues} values={board.entries} notes={notes} selected={selected} pencil={pencil} invalid={invalid} hiddenCells={hiddenCells} disabled={disabled} describedBy="race-board-help" onSelect={select} onPlace={place} onToggleNotes={toggleNotes} /><ScreenEffects effects={effects} now={now} matchId={match.id} />{countdown > 0 && <div className="race-countdown" role="status"><strong>{countdown}</strong><span>GET READY</span></div>}</div>
       <div className="active-skill-indicators" role="status">{effects.map((e) => <span className={`badge skill-${e.skill}`} key={e.id}>{e.skill.toUpperCase()} · {Math.max(0, (Date.parse(e.expires_at) - now) / 1000).toFixed(1)}s</span>)}{immune && <span className="badge purple">FREEZE IMMUNITY</span>}</div>

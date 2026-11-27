@@ -8,7 +8,7 @@ export type RoomMode = 'classic' | 'battle'
 const DIFFICULTIES = [['easy', 'EASY'], ['medium', 'MEDIUM'], ['hard', 'HARD']] as const
 const TIME_LIMITS = [[180, '3 MIN'], [300, '5 MIN'], [600, '10 MIN']] as const
 
-function Segment<T extends string | number>({ name, legend, options, value, onChange }: { name: string; legend: string; options: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void }) {
+export function Segment<T extends string | number>({ name, legend, options, value, onChange }: { name: string; legend: string; options: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void }) {
   return <fieldset className="segment"><legend>{legend}</legend><div className="segment-options">
     {options.map(([v, label]) => <label key={String(v)} className={value === v ? 'is-on' : ''}><input type="radio" name={name} value={String(v)} checked={value === v} onChange={() => onChange(v)} /><span>{label}</span></label>)}
   </div></fieldset>

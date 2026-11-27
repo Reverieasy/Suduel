@@ -23,6 +23,7 @@ import type { RoomSnapshot } from '../../src/features/multiplayer/types'
 import '../../src/styles/index.css'
 import '../../src/styles/battle.css'
 import '../../src/styles/arena.css'
+import '../../src/styles/kit.css'
 
 const fixtureIds: string[] = JSON.parse(sessionStorage.getItem('suduel-fixture-ids') ?? 'null') ?? Array.from({length:5}, () => crypto.randomUUID())
 sessionStorage.setItem('suduel-fixture-ids',JSON.stringify(fixtureIds))

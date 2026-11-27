@@ -37,3 +37,9 @@ export function OnlinePlayersLabel() {
   const {count,unavailable}=useOnlinePlayers()
   return <span className="eyebrow hero-eyebrow" role="status" aria-live="polite"><i className="status-dot"/>{count!==null?`${count} ${count===1?'PLAYER':'PLAYERS'} ONLINE`:unavailable||!supabase?'ONLINE COUNT UNAVAILABLE':'CONNECTING TO PLAYERS…'}</span>
 }
+
+/** Compact live count, e.g. "12 ONLINE". Renders nothing until a real count is known. */
+export function OnlineCount({ className = '' }: { className?: string }) {
+  const count=useOnlinePlayers((s)=>s.count)
+  return count===null?null:<span className={className}>{count.toLocaleString('en-US')} ONLINE</span>
+}

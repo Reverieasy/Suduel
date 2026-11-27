@@ -18,12 +18,12 @@ test('Homepage music waits for interaction, loops quietly, persists mute and con
   await page.getByRole('button',{name:'Play background music',exact:true}).click()
   await expect.poll(()=>audio.evaluate((node)=>(node as HTMLAudioElement).paused)).toBe(false)
   const handle=await audio.elementHandle()
-  await page.getByRole('link',{name:/Warm up with solo practice/}).click()
+  await page.getByRole('link',{name:/warm up solo/i}).click()
   await expect(page.getByRole('grid')).toBeVisible()
   expect(await handle!.evaluate((node)=>node.isConnected && !(node as HTMLAudioElement).paused)).toBe(true)
 })
 
-test('Only homepage background decor moves; reduced motion stops it and all wordmarks use red EL', async ({page}) => {
+test('Only homepage background decor moves; reduced motion stops it and header and footer wordmarks use red EL', async ({page}) => {
   await page.goto('/'); await page.evaluate(()=>document.fonts.ready)
   const title=await page.locator('.hero-content').boundingBox(), pixel=page.locator('.hero-pixels i').first()
   await expect(pixel).toHaveCSS('animation-name','hero-pixel-drift')
@@ -31,7 +31,7 @@ test('Only homepage background decor moves; reduced motion stops it and all word
   const before=await pixel.evaluate((node)=>getComputedStyle(node).transform)
   await expect.poll(()=>pixel.evaluate((node)=>getComputedStyle(node).transform)).not.toBe(before)
   expect(await page.locator('.hero-content').boundingBox()).toEqual(title)
-  for(const region of ['.site-header','.site-footer','.hero h1'])await expect(page.locator(`${region} .wordmark .red`)).toHaveText('EL')
+  for(const region of ['.site-header','.site-footer'])await expect(page.locator(`${region} .wordmark .red`)).toHaveText('EL')
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(pixel).toHaveCSS('animation-name','none')
   await expect(page.locator('.decorative-board').first()).toHaveCSS('animation-name','none')

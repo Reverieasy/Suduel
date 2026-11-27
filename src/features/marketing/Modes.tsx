@@ -1,20 +1,38 @@
-import { Link } from 'react-router'
-import { ArrowRight, Grid3X3, Play } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { ArrowRight } from 'lucide-react'
+import { useAuth } from '../auth/store'
+import { RoomSetup, type RoomMode } from '../multiplayer/RoomSetup'
+import '../../styles/v3/play.css'
 
-const modes = [
-  { title: 'CLASSIC RACE', image: 'race', color: 'blue', description: 'Race a friend on the same Sudoku puzzle.', phase: 'PRIVATE 1V1' },
-  { title: 'BATTLE MODE', image: 'battle', color: 'red', description: 'Solve your puzzle and send attacks to slow opponents.', phase: 'PRIVATE 1V1' },
-  { title: 'PRIVATE MATCH', image: 'private', color: 'yellow', description: 'Create a room or join an invitation.', phase: 'PRIVATE 1V1' },
-  { title: 'RANKED', image: 'ranked', color: 'red', description: 'Climb the ranks and prove your skills.', phase: 'SEASON 01 / LIVE' },
+type Row = { key: string; title: string; meta: string; bar: string; to?: string; mode?: RoomMode }
+const ROWS: Row[] = [
+  { key: 'practice', title: 'PRACTICE', meta: 'SOLO · NO ACCOUNT NEEDED', bar: 'green', to: '/practice' },
+  { key: 'classic', title: 'CLASSIC RACE', meta: '1 ROUND · NO ATTACKS', bar: 'cyan', mode: 'classic' },
+  { key: 'battle', title: 'BATTLE', meta: 'BEST OF 3 · ATTACKS ON', bar: 'blue', mode: 'battle' },
+  { key: 'private', title: 'PRIVATE MATCH', meta: 'INVITE A FRIEND · YOUR RULES', bar: 'ink' },
+  { key: 'ranked', title: 'RANKED', meta: 'SEASON 01 · MATCHMADE', bar: 'yellow', to: '/ranked' },
 ]
 
+/** V3 / 06 Play: mode list plus the private match setup panel. Also mounted at /rooms/new. */
 export function Modes() {
-  return <div className="container page-content"><header className="page-heading centered"><span className="eyebrow blue">FIND YOUR CHALLENGE</span><h1>CHOOSE A MODE</h1><p>Solve. Compete. Outsmart.</p></header>
-    <section className="practice-banner"><div className="practice-banner-icon"><Grid3X3 size={32} /></div><div><span className="eyebrow green">AVAILABLE NOW · NO ACCOUNT NEEDED</span><h2>PRACTICE MODE</h2><p>Your grid. Your pace. Sharpen your skills before the battle.</p></div><Link to="/practice" className="button"><Play size={16} fill="currentColor" /> START PRACTICING</Link></section>
-    <div className="mode-grid">{modes.map((mode) => <article key={mode.title} className={`mode-card accent-${mode.color}`} id={mode.image === 'private' ? 'private-match' : undefined}>
-      <img src={`/figma/${mode.image}.svg`} width="50" height="50" alt="" className="mode-icon" /><h2>{mode.title}</h2><p>{mode.description}</p>
-      {mode.title === 'RANKED' ? <Link to="/ranked" className="mode-meta mode-play-link"><img src="/figma/players.svg" width="18" height="18" alt="" /><span>FIND A MATCH</span><img src="/figma/arrow.svg" width="20" height="20" alt="" /></Link> : mode.phase === 'PRIVATE 1V1' ? <Link to={mode.image === 'battle' ? '/rooms/new?mode=battle' : '/rooms/new'} className="mode-meta mode-play-link"><img src="/figma/players.svg" width="18" height="18" alt="" /><span>PLAY A FRIEND</span><img src="/figma/arrow.svg" width="20" height="20" alt="" /></Link> : <div className="mode-meta"><span>COMING SOON</span><span>{mode.phase}</span></div>}
-    </article>)}</div>
-    <section className="panel roadmap-callout"><div><h2>YOUR RIVAL. YOUR RULES.</h2><p>Play a Classic Race or a best-of-three Battle with a friend, or enter Ranked Battle to climb Season 01. Complete units, charge energy, and time your attacks.</p></div><Link className="text-link" to="/ranked">PLAY RANKED <ArrowRight size={16} /></Link></section>
+  const [search] = useSearchParams()
+  const signedIn = !!useAuth((s) => s.session)
+  const [mode, setMode] = useState<RoomMode>(search.get('mode') === 'battle' ? 'battle' : 'classic')
+  const setup = useRef<HTMLElement>(null)
+  const focusSetup = () => { setup.current?.focus(); setup.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
+  return <div className="play-page">
+    <section className="mode-select" aria-labelledby="play-title">
+      <header><span className="mono-label yellow">SELECT MODE</span><h1 id="play-title">HOW DO YOU WANT TO PLAY?</h1></header>
+      <ul className="mode-list">{ROWS.map((row) => {
+        const content = <><i className={`mode-bar bar-${row.bar}`} aria-hidden="true" /><span><strong>{row.title}</strong><small>{row.meta}</small></span><ArrowRight size={22} aria-hidden="true" /></>
+        const active = row.key === 'private'
+        return <li key={row.key}>{row.to
+          ? <Link to={row.to} className="mode-row">{content}</Link>
+          : <button type="button" className={`mode-row${active ? ' is-active' : ''}${row.mode === mode ? ' is-picked' : ''}`} aria-pressed={row.mode ? row.mode === mode : undefined} onClick={() => { if (row.mode) setMode(row.mode); focusSetup() }}>{content}</button>}
+        </li>
+      })}</ul>
+    </section>
+    <RoomSetup ref={setup} mode={mode} onModeChange={setMode} signedIn={signedIn} />
   </div>
 }

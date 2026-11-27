@@ -29,6 +29,18 @@ export function isBoardSkin(value: string | null | undefined): value is BoardSki
 
 export type RankTier = 'unranked' | 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'grandmaster'
 export type RankDivision = 'III' | 'II' | 'I'
+/**
+ * Maps a stored rank_tier to an emblem. Until the Phase 4 migration, pre-V3 tiers without
+ * their own emblem (Master, Legend) render as Diamond I so no badge is ever blank.
+ */
+export function emblemForTier(tier: string | null | undefined): { tier: RankTier; division: RankDivision | null } {
+  const t = (tier ?? '').toLowerCase()
+  if (t === 'master' || t === 'legend') return { tier: 'diamond', division: 'I' }
+  if (t === 'grandmaster') return { tier: 'grandmaster', division: null }
+  if (t === 'bronze' || t === 'silver' || t === 'gold' || t === 'platinum' || t === 'diamond') return { tier: t, division: null }
+  return { tier: 'unranked', division: null }
+}
+
 /** Rank label used in text and aria labels, e.g. "DIAMOND II" or "GRANDMASTER". */
 export function rankLabel(tier: RankTier, division?: RankDivision | null) {
   return tier === 'unranked' ? 'UNRANKED' : tier === 'grandmaster' || !division ? tier.toUpperCase() : `${tier.toUpperCase()} ${division}`

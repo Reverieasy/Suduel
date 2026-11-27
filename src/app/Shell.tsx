@@ -19,6 +19,7 @@ const guestLinks: NavItem[] = [{ to: '/practice', label: 'Practice' }, { to: '/h
 const mobileSignedIn: NavItem[] = [{ to: '/play', label: 'Play' }, { to: '/ranked', label: 'Ranked', bar: 'yellow' }, { to: '/practice', label: 'Practice', bar: 'green' }, { to: '/leaderboard', label: 'Leaderboard' }, { to: '/community', label: 'Community' }, { to: '/locker', label: 'Locker' }, { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }]
 const mobileGuest: NavItem[] = [{ to: '/play', label: 'Play' }, { to: '/practice', label: 'Practice', bar: 'green' }, { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }, { to: '/leaderboard', label: 'Leaderboard' }]
 const footerLinks = [{ to: '/practice', label: 'Practice' }, { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }, { to: '/leaderboard', label: 'Leaderboard' }, { to: '/community', label: 'Community' }]
+const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']
 const titles: Record<string, string> = { '/': 'Home', '/play': 'Play', '/ranked': 'Ranked', '/leaderboard': 'Leaderboard', '/community': 'Community', '/locker': 'Locker', '/practice': 'Practice', '/how-to-play': 'How to Play', '/features': 'Features', '/login': 'Log In', '/register': 'Sign Up', '/profile': 'Profile', '/auth/callback': 'Email Verification' }
 
 export function Shell() {
@@ -58,7 +59,7 @@ export function Shell() {
   const mobileLinks = session ? mobileSignedIn : mobileGuest
   const closeMenu = () => setMenu(false)
 
-  return <div className="app-shell">
+  return <div className={`app-shell${AUTH_ROUTES.includes(location.pathname) ? ' route-auth' : ''}`}>
     <a href="#main" className="skip-link">Skip to content</a>
     <header className={`site-header${menu ? ' is-menu-open' : ''}`}><div className="header-inner">
       <Link to="/" className="brand-link" aria-label="SUDUEL home" onClick={closeMenu}><Wordmark /></Link>

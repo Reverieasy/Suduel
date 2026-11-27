@@ -29,9 +29,9 @@ function solve(input: number[]): number[] {
 
 async function login(page: Page, account: typeof accountA) {
   await page.goto('/login')
-  await page.getByLabel('EMAIL ADDRESS').fill(account.email!)
+  await page.getByLabel('EMAIL', { exact: true }).fill(account.email!)
   await page.getByLabel('PASSWORD', { exact: true }).fill(account.password!)
-  await page.getByRole('button', { name: 'LOG IN', exact: true }).click()
+  await page.getByRole('button', { name: 'SIGN IN', exact: true }).click()
   await expect(page).toHaveURL('/play')
 }
 

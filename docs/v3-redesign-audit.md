@@ -98,5 +98,5 @@ Hard shadows: `--shadow-hard*` tokens and the `.hard-shadow*` utilities (0 blur,
 
 ## Known pre-existing test issues (not caused by the redesign)
 
-- `npm test`: every Vitest suite fails at load with `Cannot read properties of undefined (reading 'config')`, on `main` too.
+- ~~`npm test` failed in every suite~~ **Fixed:** the cause was a lowercase Windows drive letter in the cwd (`c:` vs `C:`), which made Vitest load two copies of its runner. `scripts/vitest.mjs` now launches Vitest from a normalized cwd. 54/54 pass.
 - `tests/battle.spec.ts` › "Timer urgency…" fails on `main` too: it expects `timer-normal` at 30.5s remaining.

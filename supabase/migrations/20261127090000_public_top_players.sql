@@ -8,10 +8,11 @@ stable
 security definer
 set search_path = ''
 as $$
-  select p.username, r.rating
+  select p.username, r.rating::int as rating
   from public.player_ratings r
   join public.profiles p on p.id = r.user_id
   where r.ranked_matches > 0
+    and p.username is not null
   order by r.rating desc, r.ranked_matches desc, p.username
   limit 10
 $$;

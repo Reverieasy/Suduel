@@ -39,7 +39,7 @@ type ScoreRow = { username: string; rating: number }
 
 /**
  * Top 5 of the public top-10 RPC (username + rating only), readable by guests.
- * Until that RPC is deployed: signed-in players fall back to the leaderboard query; guests don't see the section.
+ * If the RPC fails: signed-in players fall back to the leaderboard query; guests don't see the section.
  */
 function HighScores() {
   const session = useAuth((s) => s.session)

@@ -4,6 +4,7 @@
 .tone-red { --tone: var(--red); --tone-deep: var(--red-deep); }
 .tone-yellow { --tone: var(--yellow); --tone-deep: var(--yellow-deep); }
 .tone-cyan { --tone: var(--cyan); --tone-deep: color-mix(in srgb, var(--cyan) 45%, var(--ink)); }
+.tone-muted { --tone: var(--muted); --tone-deep: color-mix(in srgb, var(--muted) 35%, var(--ink)); }
 .tone-orange { --tone: var(--orange); --tone-deep: color-mix(in srgb, var(--orange) 45%, var(--ink)); }
 
 /* Room chrome around finished views: keep the menu button, hide the old page title visually. */

@@ -435,3 +435,49 @@ input.toggle:disabled, .toggle-setting input[type=checkbox]:disabled { opacity: 
 .v3-loader strong { font: 400 30px var(--font-arcade); letter-spacing: .03em; color: var(--white); }
 .v3-loader small { font: 700 10px var(--font-mono); letter-spacing: .12em; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .loader-grid i { animation: none; background: var(--fill); } }
+
+/* V3 modal content (frames 70–76). Hard edges, no glow. */
+.modal .modal-run { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--panel2); color: var(--white); }
+.modal .modal-run .mono-label { font-size: 9px; color: var(--muted); }
+.modal .modal-run b { font: 700 15px var(--font-game); }
+.modal .forfeit-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border: 2px solid var(--red); background: color-mix(in srgb, var(--red) 8%, var(--bg)); color: var(--white); }
+.modal .forfeit-outcome b { font: 400 16px var(--font-arcade); letter-spacing: .02em; }
+.modal .forfeit-outcome b.red { color: var(--red); }
+.modal .forfeit-outcome span { color: var(--red); font-weight: 700; }
+.modal .hint-note { font-size: 12px; }
+.arsenal-rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.arsenal-rows li { display: grid; grid-template-columns: minmax(0, 220px) 1fr; align-items: center; gap: 16px; }
+.arsenal-rows li > span { font: 500 13px/1.4 var(--font-sans); color: var(--white); }
+.arsenal-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.arsenal-tiles > div { display: grid; gap: 4px; padding: 10px 12px; background: var(--panel2); }
+.arsenal-tiles b { font: 700 16px var(--font-game); color: var(--yellow); }
+.arsenal-tiles small { font: 700 9px var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+.grid-complete { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.grid-complete .big-title { font: 400 clamp(32px, 6vw, 44px)/1 var(--font-arcade); color: var(--green); text-shadow: 4px 4px 0 color-mix(in srgb, var(--green) 40%, var(--ink)); }
+.grid-complete span { font: 600 16px var(--font-sans); color: var(--white); }
+.modal .result-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 0; }
+.modal .result-stats > div { gap: 6px; padding: 12px 14px; background: var(--panel2); }
+.modal .result-stats span { font: 700 9px var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+.modal .result-stats strong { font: 700 26px var(--font-game); color: var(--white); }
+.modal .result-stats strong.red { color: var(--red); }
+.modal .result-stats strong.yellow { color: var(--yellow); }
+.modal .pb-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid var(--green); background: color-mix(in srgb, var(--green) 8%, var(--bg)); }
+.modal .pb-banner b { font: 400 15px var(--font-arcade); color: var(--green); }
+.modal .pb-banner span { font: 500 13px var(--font-sans); color: var(--white); }
+@media (max-width: 739px) {
+  .arsenal-rows li { grid-template-columns: 1fr; gap: 4px; }
+  .arsenal-tiles b { font-size: 14px; }
+}
+
+/* V3 / 78 "You left your game" toast (overrides the legacy index.css card). */
+.return-to-game.v3-toast { width: min(560px, calc(100vw - 28px)); align-items: center; gap: 16px; padding: 16px 18px; background: var(--panel); border: 3px solid var(--yellow); border-radius: 4px; box-shadow: 8px 8px 0 var(--ink); }
+.v3-toast .toast-icon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; background: var(--yellow); color: var(--bg); }
+.v3-toast > div { flex: 1; min-width: 0; }
+.v3-toast strong { font: 400 17px var(--font-arcade); color: var(--white); letter-spacing: .02em; }
+.v3-toast p { margin: 4px 0 0; font: 400 13px/1.45 var(--font-sans); color: var(--muted); }
+.v3-toast .button { flex-shrink: 0; min-height: 48px; }
+@media (max-width: 600px) {
+  .return-to-game.v3-toast { flex-wrap: wrap; }
+  .v3-toast > div { flex-basis: calc(100% - 56px); }
+  .v3-toast .button { width: 100%; }
+}

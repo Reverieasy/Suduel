@@ -56,7 +56,7 @@ test('guest can use notes, erase, undo, pause, restart, solve and persist a best
     await cells.nth(i).click()
     await page.keyboard.press(String(solution[i]))
   }
-  await expect(page.getByRole('dialog')).toContainText('GRID COMPLETE. WELL PLAYED.')
+  await expect(page.getByRole('dialog')).toContainText('GRID COMPLETE.')
   await expect(page.getByRole('dialog')).toContainText('Your result is recorded')
   await page.getByRole('button', { name: 'VIEW BOARD' }).click()
   await expect(page.locator('.mini-stats > div').nth(2)).toContainText('0')
@@ -69,7 +69,7 @@ test('difficulty, new puzzle confirmation, hint assistance and route pause work'
   await page.goto('/practice')
   await expect(page.getByRole('grid')).toBeVisible()
   await page.getByRole('radio', { name: 'HARD' }).click()
-  await expect(page.getByRole('dialog')).toContainText('new hard puzzle')
+  await expect(page.getByRole('dialog')).toContainText('brand-new hard grid')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('radio', { name: 'EASY' })).toHaveAttribute('aria-checked', 'true')

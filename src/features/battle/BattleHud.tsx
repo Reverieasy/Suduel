@@ -1,8 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { Modal } from '../../components/Modal'
-import { AttackCard } from '../../components/ui/Attack'
+import { AttackCard, AttackCardStatic } from '../../components/ui/Attack'
 import type { RoomSnapshot } from '../multiplayer/types'
-import { SKILLS, SKILL_COLORS, DEFAULT_BATTLE_RULES, DEFAULT_PRESSURE_RULES, type Skill } from './rules'
+import { SKILLS, DEFAULT_BATTLE_RULES, DEFAULT_PRESSURE_RULES, type Skill } from './rules'
 import { ATTACK_HOTKEY, attackForKey } from './hotkeys'
 import { useFeedback } from './feedback'
 
@@ -65,6 +65,19 @@ export function EnergyStack({ snapshot: s, userId }: { snapshot: RoomSnapshot; u
 export function SkillGuide({ snapshot, onClose }: { snapshot: RoomSnapshot; onClose: () => void }) {
   const rules = snapshot.battle?.series.rules ?? DEFAULT_BATTLE_RULES
   const pressure = rules.mistakePressure ?? DEFAULT_PRESSURE_RULES
-  const text: Record<Skill, string> = { fog: rules.fogScope==='board' ? 'Conceals the entire board.' : 'Conceals one random 3×3 region.', freeze: `Locks number entry. Followed by ${rules.freezeImmunityMs / 1000}s of Freeze immunity.`, scramble: 'Shuffles digits on the board, including clues, entries and notes. Enter the digits you see using the normal keypad or keyboard. Original digits return when it expires.', shield: 'Blocks the next valid incoming attack, then is consumed. No stacking.' }
-  return <Modal title="ATTACK ARSENAL" onClose={onClose} mobileSheet><p>Time your skills to protect your grid and disrupt your rival.</p><div className="skill-guide-list">{SKILLS.map((skill) => <article key={skill}><img src={`/figma/skill-${skill}.svg`} width="33" height="33" alt="" /><div><h3 className={SKILL_COLORS[skill]}>{skill.toUpperCase()} · {rules.skills[skill].cost} ENERGY</h3><p>{text[skill]} {rules.skills[skill].durationMs / 1000}s duration.</p></div></article>)}</div><p className="hint-note">Maximum {rules.maxEnergy} energy. Each row and column awards +1, each box +2, once per round. A single move can complete several units. No combo multiplier. {rules.cooldownMs / 1000}s shared cast cooldown. The match continues while menus are open.</p><p className="hint-note">Battle only: every {pressure.threshold} genuine mistakes grants your rival +{pressure.energyPerBreak} energy, up to {pressure.maxRewardsPerRound} bonuses per round. Energy at capacity is discarded. Wrong numbers leave your confirmed board unchanged and lock entry for {pressure.recoveryMs / 1000}s. (Classic Race has no lock and no energy.) Retrying an unchanged cell does not add pressure. Notes and erasing do not count.</p></Modal>
+  const sec = (ms: number) => `${ms / 1000}s`
+  const text: Record<Skill, string> = {
+    fog: `${sec(rules.skills.fog.durationMs)} · ${rules.fogScope === 'board' ? 'hides their whole board' : 'hides one random 3×3 box'}`,
+    freeze: `${sec(rules.skills.freeze.durationMs)} · locks their input, then ${sec(rules.freezeImmunityMs)} immunity`,
+    scramble: `${sec(rules.skills.scramble.durationMs)} · scrambles the digits on their whole board`,
+    shield: `Blocks 1 attack within ${sec(rules.skills.shield.durationMs)}`,
+  }
+  // V3 / 70: one row per attack, three rule tiles, then the Battle-only mistake rule.
+  return <Modal title="ATTACK ARSENAL" onClose={onClose} mobileSheet>
+    <p>Spend energy to hit your rival’s board. All four share one energy pool.</p>
+    <ul className="arsenal-rows">{SKILLS.map((skill) => <li key={skill}><AttackCardStatic skill={skill} cost={rules.skills[skill].cost} detail={`${DETAIL[skill]} · ${sec(rules.skills[skill].durationMs)}`} /><span>{text[skill]}</span></li>)}</ul>
+    <div className="arsenal-tiles"><div><b>{sec(rules.cooldownMs)}</b><small>SHARED COOLDOWN</small></div><div><b>{rules.maxEnergy}</b><small>MAX ENERGY</small></div><div><b>+{rules.rewards.row}/+{rules.rewards.column}/+{rules.rewards.box}</b><small>ROW · COL · BOX</small></div></div>
+    <p className="hint-note">Battle only: every {pressure.threshold} genuine mistakes gives your rival +{pressure.energyPerBreak} energy, up to {pressure.maxRewardsPerRound} times per round. A wrong number locks entry for {pressure.recoveryMs / 1000}s. (Classic Race has no lock and no energy.) The match keeps running while menus are open.</p>
+    <div className="modal-actions"><button className="button" onClick={onClose}>GOT IT</button></div>
+  </Modal>
 }

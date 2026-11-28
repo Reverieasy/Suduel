@@ -8,11 +8,11 @@ import { type RoomSnapshot } from './types'
 import { DISCONNECT_GRACE_MS } from '../battle/rules'
 import '../../styles/v3/results.css'
 
-interface Props { snapshot: RoomSnapshot; userId: string; busy: boolean; command: (name: string, payload?: Record<string, string | number | boolean>) => Promise<void>; start: () => Promise<void> }
+interface Props { snapshot: RoomSnapshot; userId: string; now?: number; busy: boolean; command: (name: string, payload?: Record<string, string | number | boolean>) => Promise<void>; start: () => Promise<void> }
 type Row = { label: string; mine: number; theirs: number; show?: (n: number) => string }
 
 /** V3 / 04, 05, 62, 63 results and 64–65 rematch. Commands are unchanged (rematch_request / _accept / _decline, then start). */
-export function Results({ snapshot: s, userId, busy, command, start }: Props) {
+export function Results({ snapshot: s, userId, now, busy, command, start }: Props) {
   const match = s.match!, own = s.progress.find((p) => p.user_id === userId)!, other = s.progress.find((p) => p.user_id !== userId)!
   const me = s.players.find((p) => p.user_id === userId)!, rivalPlayer = s.players.find((p) => p.user_id !== userId)!
   const rival = rivalPlayer.username.toUpperCase()
@@ -20,6 +20,9 @@ export function Results({ snapshot: s, userId, busy, command, start }: Props) {
   const outcome = s.battle?.series.outcome ?? match.outcome
   const winner = s.battle ? s.battle.series.winner_id : match.winner_id
   const won = winner === userId, draw = !winner
+  const conceded = outcome === 'forfeit' && !won && !draw
+  // The rival stops polling (and refreshing last_seen) once they leave the results page.
+  const rivalGone = now !== undefined && now - Date.parse(rivalPlayer.last_seen) > 15000
   const [dismissed, setDismissed] = useState<string | null>(null)
   useEffect(() => {
     audioManager.play('round_end', `round-end:${match.id}`)
@@ -47,28 +50,30 @@ export function Results({ snapshot: s, userId, busy, command, start }: Props) {
     ] : []),
   ]
 
-  const tone = draw ? 'cyan' : won ? 'yellow' : 'red'
+  const tone = conceded ? 'muted' : draw ? 'cyan' : won ? 'yellow' : 'red'
   const classicFastest = !battle && won && outcome === 'solved'
-  const [line1, line2] = draw ? ['A MATCHED', 'MIND.'] : won ? classicFastest ? ['FASTEST', 'FILL.'] : ['YOU', 'WIN.'] : ['SO', 'CLOSE.']
+  const [line1, line2] = conceded ? [battle ? 'SERIES' : 'MATCH', 'CONCEDED.'] : draw ? ['A MATCHED', 'MIND.'] : won ? classicFastest ? ['FASTEST', 'FILL.'] : ['YOU', 'WIN.'] : ['SO', 'CLOSE.']
   const ghost = draw ? 'TIE' : won ? 'WIN' : 'GG'
-  const kicker = battle
+  const kicker = conceded ? battle ? 'SERIES OVER · FORFEIT' : 'CLASSIC RACE · FORFEIT' : battle
     ? draw ? 'SERIES OVER · DRAW' : `MATCH OVER · ${mine}–${theirs}${outcome === 'timeout' ? ' · TIME’S UP' : ''}`
     : `CLASSIC RACE · 1 ROUND · ${outcome === 'timeout' ? 'TIME’S UP' : formatTime(played)}`
   const left = (p: typeof own) => empty - p.correct_cells
-  const sub = outcome === 'forfeit' ? won ? `${rival} forfeited. ${battle ? 'The series is yours.' : 'The win is yours.'}` : `You forfeited the ${battle ? 'series' : 'match'}.`
+  const sub = outcome === 'forfeit' ? won ? `${rival} forfeited the ${battle ? 'series' : 'match'}.` : `You forfeited the ${battle ? 'series' : 'match'}.`
     : outcome === 'timeout' ? draw ? 'Time ran out with equal confirmed progress. Nobody gains the win.' : won ? `Time ran out. You had more correct cells than ${rival}.` : `Time ran out. ${rival} had more correct cells.`
       : outcome !== 'solved' ? won ? `${rival} didn’t reconnect in time.` : 'You didn’t reconnect in time.'
         : draw ? 'Nothing separated you two this time.'
           : battle ? won ? `Took the series ${mine}–${theirs}.` : `${rival} took the series ${theirs}–${mine}.`
             : won ? `You filled the grid first. ${rival} had ${left(other)} cell${left(other) === 1 ? '' : 's'} left. No attacks, just speed.` : `${rival} finished first. You had ${left(own)} cell${left(own) === 1 ? '' : 's'} left.`
-  const how = outcome === 'solved' ? 'The first complete grid was verified by the server.' : outcome === 'timeout' ? 'The clock hit zero, so the server compared confirmed correct cells.' : outcome === 'forfeit' ? `Ended by forfeit. Forfeiting concedes the whole ${battle ? 'series' : 'match'}.` : `Ended after the ${DISCONNECT_GRACE_MS / 1000}-second reconnect grace period.`
+  const how = outcome === 'solved' ? 'The first complete grid was verified by the server.' : outcome === 'timeout' ? 'The clock hit zero, so the server compared confirmed correct cells.' : conceded ? battle ? `You left during round ${match.round_number}. Forfeiting concedes the whole series.` : 'You left the race. Forfeiting concedes the match.' : outcome === 'forfeit' ? `Ended by forfeit. Forfeiting concedes the whole ${battle ? 'series' : 'match'}.` : `Ended after the ${DISCONNECT_GRACE_MS / 1000}-second reconnect grace period.`
 
-  const rivalAsked = other.rematch === 'requested' && own.rematch === 'none'
+  const rivalAsked = other.rematch === 'requested' && own.rematch === 'none' && !rivalGone
   const youAsked = own.rematch === 'requested' && other.rematch !== 'requested' && other.rematch !== 'accepted'
   const declined = other.rematch === 'declined' || own.rematch === 'declined'
   const settings = `${battle ? 'Battle' : 'Classic Race'} · ${match.difficulty.charAt(0).toUpperCase()}${match.difficulty.slice(1)} · ${battle ? 'best of 3' : '1 round'} · same rules`
   const askKey = `${match.id}:${rivalAsked ? 'in' : youAsked ? 'out' : ''}`
-  const primary = canStart ? <button className="button button-gold" disabled={busy} onClick={() => void start()}>START REMATCH</button>
+  const primary = rivalGone ? <button className="button button-outline" disabled>RIVAL LEFT</button>
+    : conceded && !rivalAsked && !canStart ? null
+    : canStart ? <button className="button button-gold" disabled={busy} onClick={() => void start()}>START REMATCH</button>
     : rivalAsked ? <button className="button button-gold" disabled={busy} onClick={() => void accept()}>REMATCH</button>
       : youAsked ? <button className="button button-gold" disabled>REQUEST SENT</button>
         : <button className={`button ${won || draw ? 'button-gold' : 'button-red'}`} disabled={busy} onClick={() => void request('rematch_request', { match_id: match.id })}>{won || draw ? 'REMATCH' : 'RUN IT BACK'}</button>
@@ -80,7 +85,8 @@ export function Results({ snapshot: s, userId, busy, command, start }: Props) {
       <h1 className="result-title"><span>{line1}</span> <span className="accent">{line2}</span></h1>
       <p className="result-sub">{sub}</p>
       <div className="result-actions">{primary}<Link to="/play" className="button button-outline">NEW MATCH</Link><Link to="/" className="button button-outline">MENU</Link></div>
-      {declined && !canStart && <p className="result-status" role="status">{other.rematch === 'declined' ? `${rival} passed on a rematch. You can ask again.` : 'Rematch off. You can ask again.'}</p>}
+      {rivalGone && <p className="result-status" role="status">{rival} left the room.{other.rematch === 'requested' ? ' Their rematch request lapsed.' : ''}</p>}
+      {declined && !canStart && !rivalGone && <p className="result-status" role="status">{other.rematch === 'declined' ? `${rival} passed on a rematch. You can ask again.` : 'Rematch off. You can ask again.'}</p>}
       {canStart && <p className="result-status" role="status">Both players agreed. Start a fresh puzzle.</p>}
       <Link to="/profile/history" className="text-link result-history">Your match history</Link>
     </div>
@@ -90,9 +96,9 @@ export function Results({ snapshot: s, userId, busy, command, start }: Props) {
         <dd className="mine">{fmt(r.mine)}</dd><dt>{r.label}</dt><dd className="theirs">{fmt(r.theirs)}</dd>
         <dd className="h2h-bars" aria-hidden="true"><i className="blue" style={{ width: `${r.mine / max * 50}%` }} /><i className="red" style={{ width: `${r.theirs / max * 50}%` }} /></dd>
       </div> })}</dl>
-      {battle && <p className="h2h-note">Stats from the final round of the series.</p>}
+      {battle && <p className="h2h-note">BATTLE STATS · FINAL ROUND ONLY</p>}
     </aside>
-    <aside className={`result-callout tone-${draw ? 'cyan' : 'yellow'}`}><span className="callout-icon" aria-hidden="true">{draw ? '=' : '!'}</span><div><span className="mono-label">{draw ? 'RUN IT BACK?' : 'HOW IT ENDED'}</span><p>{draw ? `A drawn ${battle ? 'series' : 'race'} is rare. Ask ${rival} for a rematch while you are both here.` : how}</p></div></aside>
+    <aside className={`result-callout tone-${conceded ? 'red' : draw ? 'cyan' : 'yellow'}`}><span className="callout-icon" aria-hidden="true">{draw ? '=' : '!'}</span><div><span className="mono-label">{draw ? 'RUN IT BACK?' : 'HOW IT ENDED'}</span><p>{draw ? `A drawn ${battle ? 'series' : 'race'} is rare. Ask ${rival} for a rematch while you are both here.` : how}</p></div></aside>
 
     {rivalAsked && dismissed !== askKey && <Modal title={battle ? 'ANOTHER SERIES?' : 'ONE MORE ROUND?'} tone="red" mobileSheet={false} onClose={() => setDismissed(askKey)}>
       <div className="rematch-card"><Avatar name={rivalPlayer.username} url={rivalPlayer.avatar_url} tone="red" size={48} /><div><b>{rival} wants a rematch</b><small>{settings}</small></div></div>

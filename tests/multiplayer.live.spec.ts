@@ -88,7 +88,7 @@ test.describe('LIVE Supabase: two pre-verified real accounts', () => {
       const fresh = await a.getByRole('grid').getByRole('button').evaluateAll((nodes) => nodes.map((node) => Number(node.textContent?.trim() || 0)))
       expect(fresh).not.toEqual(cluesA)
       await a.getByRole('button', { name: 'FORFEIT MATCH' }).click()
-      await a.getByRole('dialog').getByRole('button', { name: 'FORFEIT', exact: true }).click()
+      await a.getByRole('dialog').getByRole('button', { name: 'FORFEIT MATCH', exact: true }).click()
       await expect(b.getByRole('heading', { name: 'YOU WIN.' })).toBeVisible()
       await a.goto('/profile')
       await expect.poll(() => a.locator('.match-history li').count()).toBeGreaterThanOrEqual(2)
@@ -213,7 +213,7 @@ test.describe('LIVE Supabase: two pre-verified real accounts', () => {
       await expect(a.getByRole('grid', { name: 'Sudoku puzzle', exact: true })).toBeVisible()
       await expect(a.getByLabel('Your energy', { exact: true })).toHaveText('0 / 5')
       await a.getByRole('button', { name: 'Leave Battle series' }).click()
-      await a.getByRole('dialog').getByRole('button', { name: 'FORFEIT', exact: true }).click()
+      await a.getByRole('dialog').getByRole('button', { name: 'FORFEIT SERIES', exact: true }).click()
       await expect(b.getByRole('heading', { name: 'YOU WIN.' })).toBeVisible()
     } finally { await contextA.close(); await contextB.close() }
   })

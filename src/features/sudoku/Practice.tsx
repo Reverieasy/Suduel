@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Eraser, Lightbulb, Pause, Pencil, Undo2 } from 'lucide-react'
+import { Eraser, Lightbulb, Pause, Pencil, Undo2 } from 'lucide-react'
 import { Modal } from '../../components/Modal'
 import { Alert } from '../../components/ui/Feedback'
 import { Board } from './Board'
@@ -57,6 +57,11 @@ export default function Practice() {
   const solved = game?.values.filter((n, i) => !game.puzzle.clues[i] && n === game.puzzle.solution[i]).length ?? 0
   const bestOf = (assisted: boolean) => s.records.filter((r) => r.difficulty === current && (assisted ? r.hints > 0 : r.hints === 0)).reduce<number | null>((min, r) => min === null || r.elapsed < min ? r.elapsed : min, null)
   const best = bestOf(false), assistedBest = bestOf(true)
+  // The run that just finished is records[0]. A clean run that beats every earlier clean run of the same difficulty is a new best.
+  const latest = game?.completed ? s.records[0] : undefined
+  const earlierClean = latest && latest.hints === 0 ? s.records.slice(1).filter((r) => r.difficulty === latest.difficulty && r.hints === 0) : []
+  const was = earlierClean.length ? Math.min(...earlierClean.map((r) => r.elapsed)) : null
+  const newBest = latest && latest.hints === 0 && (was === null || latest.elapsed < was) ? { was } : null
   const paused = !!game && !game.completed && s.startedAt === null
   const ready = !!game && !s.loading
   const controlsOff = !ready || paused || !!game?.completed
@@ -119,7 +124,7 @@ export default function Practice() {
       {s.storageWarning && <Alert tone="notice">Browser storage is unavailable. This session’s results will not persist.</Alert>}
     </section>
 
-    {confirm && <Modal title={confirm === 'new' ? 'A FRESH CHALLENGE?' : 'START OVER?'} onClose={closeConfirm}><p>{confirm === 'new' ? `Start a new ${difficulty} puzzle? Your current progress will be replaced.` : 'Clear your entries, notes, mistakes, and timer for this puzzle?'}</p><div className="modal-actions"><button className="button button-outline" onClick={closeConfirm}>KEEP PLAYING</button><button className="button" onClick={() => { if (confirm === 'new') newGame(); else { s.restart(); setConfirm(null) } }}>{confirm === 'new' ? 'NEW PUZZLE' : 'RESTART'}</button></div></Modal>}
-    {game?.completed && !dismissedResult && <Modal title="GRID COMPLETE. WELL PLAYED." tone="green" onClose={() => setDismissedResult(true)}><div className="result-icon"><Check size={32} /></div><p>You solved a unique {game.puzzle.difficulty} puzzle.</p><div className="result-stats"><div><span>TIME</span><strong>{formatTime(s.accumulated)}</strong></div><div><span>MISTAKES</span><strong>{game.mistakes}</strong></div><div><span>HINTS</span><strong>{game.hints}</strong></div></div><p className="result-note">{game.hints ? 'Assisted run recorded. Try without hints to set a personal best.' : 'Your result is recorded in this browser.'}</p><div className="modal-actions"><button className="button button-outline" onClick={() => setDismissedResult(true)}>VIEW BOARD</button><button className="button" onClick={() => newGame()}>PLAY AGAIN</button></div></Modal>}
+    {confirm && <Modal title={confirm === 'new' ? 'A FRESH CHALLENGE?' : 'START OVER?'} tone={confirm === 'new' ? 'green' : 'gold'} onClose={closeConfirm}><p>{confirm === 'new' ? `Load a brand-new ${difficulty} grid. Your current progress on this one will be lost.` : 'Clears every number you placed and resets the timer. Same puzzle, clean slate.'}</p>{confirm === 'new' && game && <p className="modal-run"><span className="mono-label">CURRENT RUN</span><b>{formatTime(s.accumulated)} · {total - solved} {total - solved === 1 ? 'cell' : 'cells'} left</b></p>}<div className="modal-actions"><button className="button button-outline" onClick={closeConfirm}>{confirm === 'new' ? 'KEEP THIS ONE' : 'CANCEL'}</button><button className="button button-gold" onClick={() => { if (confirm === 'new') newGame(); else { s.restart(); setConfirm(null) } }}>{confirm === 'new' ? 'NEW PUZZLE' : 'RESTART'}</button></div></Modal>}
+    {game?.completed && !dismissedResult && <Modal title={`PRACTICE · ${game.puzzle.difficulty.toUpperCase()}`} tone="green" onClose={() => setDismissedResult(true)}><div className="grid-complete"><strong className="big-title">GRID COMPLETE.</strong><span>Well played.</span></div><div className="result-stats"><div><span>TIME</span><strong>{formatTime(s.accumulated)}</strong></div><div><span>MISTAKES</span><strong className={game.mistakes ? 'red' : ''}>{game.mistakes}</strong></div><div><span>HINTS</span><strong className={game.hints ? 'yellow' : ''}>{game.hints}</strong></div></div>{newBest && <p className="pb-banner"><b>NEW PERSONAL BEST</b><span>{game.puzzle.difficulty.charAt(0).toUpperCase() + game.puzzle.difficulty.slice(1)} · clean run{newBest.was !== null ? ` · was ${formatTime(newBest.was)}` : ''}</span></p>}<p className="result-note">{game.hints ? 'Runs with a hint count toward your assisted best instead.' : 'Your result is recorded in this browser.'}{game.hints ? ' Your result is recorded in this browser.' : ''}</p><div className="modal-actions"><button className="button button-outline" onClick={() => setDismissedResult(true)}>VIEW BOARD</button><button className="button button-gold" onClick={() => newGame()}>NEW PUZZLE</button></div></Modal>}
   </div>
 }

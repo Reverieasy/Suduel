@@ -128,3 +128,9 @@ These rules use soft (blurred) shadows or radial glows, which V3 doesn't allow. 
 | `arena.css .row-praise-card` (+ `strong`, `.is-rival`) | 13px/25px glows, 9px radius, gradients | hard offset shadow, flat fill, 4px radius |
 
 The fog plumes (`.plume-back`/`.plume-front`) are raster art with `filter: brightness()` only. That counts as art, not glow.
+
+## Phase 4 additions from Phase 3 review (2026-11-28)
+
+- Battle results: sum the stats (attacks sent, attacks blocked, energy earned, mistakes, time) across all rounds of the series. Today the server keeps `battle_players` per match, so the results card shows the final round only and says "BATTLE STATS · FINAL ROUND ONLY". Keep that label until the summed stats exist.
+- Results: rating delta, XP/level, unlocks and personal-best callouts (frames 04/05/63) need rating_history and progression data in the snapshot.
+- Rematch requests don't expire server-side. The client now withdraws a pending request (existing rematch_decline) when its sender leaves the room or closes the tab, and hides Accept once the sender's last_seen is more than 15s old. A server-side expiry would also cover crashes and network drops.

@@ -109,3 +109,22 @@ Hard shadows: `--shadow-hard*` tokens and the `.hard-shadow*` utilities (0 blur,
   - `rating_history (user_id, rating, delta, series_id, created_at)`, written after each ranked series. It powers rank arrows, biggest climbers, "▲N this week" and Rating · 30D.
   - A public results summary (win/loss + date only, no puzzle or move data) so the leaderboard can show last-10 form.
 - **Locker:** built with the 4 skins in the database now (Classic → Classic Blue, Mint, Solar → Gold Rush, Carbon). Void, Arctic and Inferno arrive with Phase 4.
+
+## Phase 5 polish: effect overlays vs V3 rules (audit 2026-11-28, no changes yet)
+
+The battle effect animations were kept as they are in Phase 3. None of them use `filter: blur()`, `backdrop-filter`, `drop-shadow()` or SVG blur.
+These rules use soft (blurred) shadows or radial glows, which V3 doesn't allow. They also hard-code non-token colors:
+
+| Rule | Problem | V3 fix |
+|---|---|---|
+| `battle.css .energy-chips .charged` | `0 0 8px` yellow glow | drop the shadow |
+| `battle.css .fog-caption` | blurred text-shadow, 30px pill radius, translucent bg | hard offset shadow, 2–6px radius, `--surface` bg |
+| `battle.css .frost-overlay`, `> span` | inset 38px glow, outer 16px glow, radial vignette, icy hexes | 3px `--freeze` border, flat tint, hard shadow |
+| `battle.css .freeze-screen` | inset 50px/120px screen glow | flat 3px `--freeze` frame |
+| `battle.css .freeze-screen-frost`, `-glint` | radial gradients | flat hatching (frame 16) or keep as art |
+| `battle.css .shield-aura` | inset 16px glow, 8px radius, #2fcb99 | 3px `--shield` border, 4px radius |
+| `battle.css .scramble-accent` | inset 12px glow, #ffa939 | 3px `--scramble` border |
+| `battle.css .visual-block .impact-ring` | 12px green glow | hard ring, no shadow |
+| `arena.css .row-praise-card` (+ `strong`, `.is-rival`) | 13px/25px glows, 9px radius, gradients | hard offset shadow, flat fill, 4px radius |
+
+The fog plumes (`.plume-back`/`.plume-front`) are raster art with `filter: brightness()` only. That counts as art, not glow.

@@ -104,7 +104,9 @@
 .bv3 .attack-card.skill-button:disabled { opacity: .45; }
 .bv3 .attack-card .attack-glyph { width: 40px; height: 40px; }
 .bv3 .attack-card .attack-text small { font-size: 10px; }
-.dock-utils { display: grid; grid-auto-flow: row; justify-items: end; gap: 8px; }
+.dock-utils { display: grid; grid-auto-flow: row; justify-items: end; gap: 8px; align-self: stretch; padding-left: 24px; border-left: 2px solid var(--edge); }
+/* Leave sits apart from the attack cards so a mis-click can't hit it (it always opens the Forfeit confirmation). */
+.dock-utils .dock-leave { margin-top: 12px; border-color: var(--red); color: var(--red); }
 .dock-utils .battle-connection { font: 700 9px var(--font-mono); letter-spacing: .1em; }
 .dock-utils .square-button { width: 40px; height: 40px; }
 .dock-utils .room-chat-trigger { width: 40px; height: 40px; }
@@ -143,7 +145,8 @@
   .bv3 .battle-feed, .energy-stack small { display: none; }
   .energy-cells { width: 90px; }
   .bv3-dock { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); padding-inline: 16px; gap: 16px; }
-  .dock-utils { grid-column: 1 / -1; grid-auto-flow: column; justify-content: end; align-items: center; }
+  .dock-utils { grid-column: 1 / -1; grid-auto-flow: column; justify-content: end; align-items: center; padding: 10px 0 0; border-left: 0; border-top: 2px solid var(--edge); }
+  .dock-utils .dock-leave { margin: 0 0 0 16px; }
   .bv3 .battle-utilities button { width: 52px; }
 }
 
@@ -193,7 +196,9 @@
   .bv3 .attack-card .attack-text { justify-items: center; }
   .bv3 .attack-card .attack-text strong { font-size: 10px; }
   .bv3 .attack-card .attack-text small, .bv3 .attack-card .attack-meta { display: none; }
-  .dock-utils { grid-column: auto; grid-row: 2; grid-auto-flow: column; justify-self: end; gap: 4px; }
+  .bv3 .attacks-dock.battle-toolbar { grid-row: 2; }
+  .dock-utils { grid-column: 1 / -1; grid-row: 3; grid-auto-flow: column; justify-content: end; justify-self: stretch; gap: 4px; padding: 6px 0 0; border-left: 0; border-top: 2px solid var(--edge); }
+  .dock-utils .dock-leave { margin: 0 0 0 16px; }
   .dock-utils .battle-connection { display: none; }
   .dock-utils .square-button, .dock-utils .room-chat-trigger { width: 34px; height: 34px; }
   .bv3 .race-countdown strong { font-size: 140px; }
@@ -212,7 +217,7 @@
 .bv3 .battle-local-controls { display: block; grid-template-rows: none; }
 /* Announcements show only for real events; the idle hint stays for screen readers. */
 .bv3 .battle-announcements:not(:has(strong)) { visibility: hidden; }
-/* "N LEFT" comes from data-left so it never joins the key's text or accessible name. */
+/* "N LEFT" is drawn from data-left so it stays out of the key's text; the aria-label carries it as ", N left". */
 .bv3 .number-pad button[data-left] { flex-direction: column; }
 .bv3 .number-pad button[data-left]::after { content: attr(data-left); margin-top: 4px; font: 700 8px var(--font-mono); letter-spacing: .04em; color: var(--muted); }
 @media (max-width: 739px) { .bv3 .number-pad button[data-left]::after { display: none; } }
@@ -221,10 +226,42 @@
   .bv3-dock { grid-template-columns: minmax(0, 1fr) auto; }
   .bv3-dock .input-dock { grid-column: 1 / -1; }
   .bv3 .attacks-dock.battle-toolbar { grid-column: 1; }
-  .dock-utils { grid-column: 2; grid-row: 2; grid-auto-flow: row; align-self: end; }
+  .dock-utils { grid-column: 2; grid-row: 2; grid-auto-flow: row; align-self: stretch; padding: 0 0 0 16px; border-top: 0; border-left: 2px solid var(--edge); }
+  .dock-utils .dock-leave { margin: 12px 0 0; }
   .bv3 .rival-battle-panel { height: auto; align-self: center; }
 }
 @media (max-width: 1100px) and (min-width: 740px) {
   .bv3 .rival-battle-panel { grid-template-rows: auto auto auto auto; }
   .bv3 .rival-battle-panel .battle-grid-container { aspect-ratio: 1; height: auto; width: 100%; }
+}
+
+/* V3 / 50 CLASSIC RACE: shares the Battle shell; only the center meter, rival preview and rules card differ. */
+.race-v3 .race-meter { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.race-v3 .race-meter > .mono-label { font-size: 10px; letter-spacing: .14em; }
+.race-bars { display: flex; gap: 20px; flex: 1 1 auto; min-height: 120px; max-height: 360px; }
+.race-bar { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 8px; }
+.race-bar strong { font: 700 24px/1 var(--font-game); }
+.race-bar small { font: 700 9px var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+.race-bar.blue strong { color: var(--blue); } .race-bar.red strong { color: var(--red); }
+.race-bar-track { position: relative; width: 40px; height: 100%; min-height: 80px; background: var(--grid); border: 2px solid var(--edge); }
+.race-bar-track i { position: absolute; inset: auto 3px 3px; max-height: calc(100% - 6px); background: repeating-linear-gradient(0deg, var(--blue) 0 7px, transparent 7px 9px); }
+.race-bar.red .race-bar-track i { background: repeating-linear-gradient(0deg, var(--red) 0 7px, transparent 7px 9px); }
+.race-to-go { font: 400 18px var(--font-arcade); color: var(--white); letter-spacing: .02em; }
+.race-meter p { max-width: 200px; margin: 0; font: 400 13px/1.45 var(--font-body); color: var(--muted); }
+.race-v3 .race-rival-board { width: 100%; height: 100%; margin: 0; border: 2px solid var(--edge); background: var(--grid); }
+.race-v3 .race-rival-board > span { font: 700 clamp(12px, 3.2cqw, 22px) var(--font-game); color: var(--white); border-color: color-mix(in srgb, var(--edge) 60%, transparent); }
+.race-v3 .race-rival-board .box-right { border-right: 2px solid var(--edge); }
+.race-v3 .race-rival-board .box-bottom { border-bottom: 2px solid var(--edge); }
+.race-rules-card { display: grid; align-content: start; gap: 8px; padding: 18px 20px; background: var(--panel); border: 2px solid var(--cyan, var(--blue)); border-radius: 4px; }
+.race-rules-card > .mono-label { font-size: 10px; }
+.race-rules-card b { font: 400 18px var(--font-arcade); color: var(--white); }
+.race-rules-card p { margin: 0; font: 400 13px/1.5 var(--font-body); color: var(--muted); }
+.race-v3 .board-label .badge { margin-left: 8px; }
+@media (max-width: 1100px) { .race-bars { max-height: 220px; } .race-meter p { display: none; } .race-to-go { font-size: 14px; white-space: nowrap; } }
+@media (max-width: 739px) {
+  .race-v3 .race-meter { flex-direction: row; justify-content: space-between; gap: 10px; }
+  .race-v3 .race-meter > .mono-label { font-size: 8px; }
+  .race-bars { display: none; }
+  .race-to-go { font-size: 13px; }
+  .race-rules-card { display: none; }
 }

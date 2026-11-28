@@ -191,7 +191,7 @@ test('Board Scramble maps both actual grids, input, notes and reconnect without 
   await expect(rival.getByRole('gridcell').nth(1)).toHaveText('2')
   await expect(rival.getByRole('gridcell').nth(0)).toHaveText('1')
   expect(await page.locator('.number-pad button').allTextContents()).toEqual(['1','2','3','4','5','6','7','8','9'])
-  await page.getByRole('button',{name:'Enter 2',exact:true}).click()
+  await page.getByRole('button',{name:/^Enter 2(,|$)/}).click()
   await expect(own.getByRole('button').nth(0)).toHaveText('2')
   await expect(page.getByRole('meter',{name:'Your mistake pressure'})).toHaveAttribute('aria-valuenow','0')
   await own.getByRole('button').nth(0).focus(); await page.keyboard.press('Delete')

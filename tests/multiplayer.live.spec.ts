@@ -64,7 +64,7 @@ test.describe('LIVE Supabase: two pre-verified real accounts', () => {
       const solution = solve(cluesA), first = cluesA.indexOf(0)
       await gridA.getByRole('button').nth(first).click(); await a.keyboard.press(String(solution[first]))
       await expect(gridA.getByRole('button').nth(first)).toHaveText(String(solution[first]))
-      await expect(b.locator('.opponent-compact strong')).not.toHaveText('0%')
+      await expect(b.locator('.race-v3 .hud-rival .hud-pct')).not.toHaveText('0%')
       // The opponent-facing board contains only immutable clues, no private entries.
       expect(await b.locator('.opponent-board > span').nth(first).textContent()).toBe('')
       await a.reload()
@@ -72,7 +72,7 @@ test.describe('LIVE Supabase: two pre-verified real accounts', () => {
       await contextB.setOffline(true)
       await expect(b.getByText('RECONNECTING · CLOCK CONTINUES')).toBeVisible()
       await contextB.setOffline(false)
-      await expect(b.locator('.room-connection')).not.toContainText('RECONNECTING')
+      await expect(b.getByText('RECONNECTING · CLOCK CONTINUES')).toBeHidden()
       for (let i = 0; i < 81; i++) {
         if (cluesA[i] || i === first) continue
         await expect(a.getByRole('grid')).toHaveAttribute('aria-disabled', 'false')

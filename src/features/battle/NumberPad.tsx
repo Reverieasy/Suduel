@@ -16,5 +16,5 @@ export function NumberPad({ digits, disabled, place, remaining }: { digits: numb
     })
     return () => { for (const animation of animations) animation.cancel() }
   }, [order, reduced])
-  return <div ref={ref} className="number-pad battle-number-pad" aria-label="Number controls">{digits.map((digit) => { const left = remaining?.[digit]; return <button key={digit} data-digit={digit} disabled={disabled} className={left === 0 ? 'is-done' : ''} data-left={left === undefined ? undefined : left ? `${left} LEFT` : 'DONE'} onClick={() => place(digit)} aria-label={`Enter ${digit}`}>{digit}</button> })}</div>
+  return <div ref={ref} className="number-pad battle-number-pad" aria-label="Number controls">{digits.map((digit) => { const left = remaining?.[digit]; return <button key={digit} data-digit={digit} disabled={disabled} className={left === 0 ? 'is-done' : ''} data-left={left === undefined ? undefined : left ? `${left} LEFT` : 'DONE'} onClick={() => place(digit)} aria-label={left === undefined ? `Enter ${digit}` : `Enter ${digit}, ${left ? `${left} left` : 'done'}`}>{digit}</button> })}</div>
 }

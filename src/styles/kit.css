@@ -481,3 +481,10 @@ input.toggle:disabled, .toggle-setting input[type=checkbox]:disabled { opacity: 
   .v3-toast > div { flex-basis: calc(100% - 56px); }
   .v3-toast .button { width: 100%; }
 }
+
+/* V3 / 80 header toast (sign-out failed) */
+.header-toast { display: flex; align-items: center; gap: 16px; padding: 14px 16px 14px 20px; background: var(--panel); border: 2px solid var(--red); border-radius: 4px; box-shadow: 8px 8px 0 var(--ink); position: relative; }
+.header-toast::before { content: ''; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 4px; background: var(--red); }
+.header-toast > div { flex: 1; min-width: 0; padding-left: 6px; }
+.header-toast strong { display: block; font: 400 16px var(--font-arcade); color: var(--white); }
+.header-toast p { margin: 2px 0 0; font: 400 13px var(--font-sans); color: var(--muted); }

@@ -20,7 +20,7 @@
 .hud-rival .cells-bar i { background: repeating-linear-gradient(90deg, var(--red) 0 5px, transparent 5px 7px); }
 .hud-notch { position: relative; margin: -14px 0 -26px; }
 .bv3 .race-clock { display: grid; justify-items: center; gap: 6px; margin: 0; padding: 22px 10px 14px; min-width: 0; background: var(--panel2); border: 2px solid var(--edge); border-top: 0; box-shadow: 0 6px 0 0 var(--ink-deep); }
-.bv3 .race-clock > .eyebrow:first-child { display: block; font: 700 9px var(--font-mono); letter-spacing: .1em; color: var(--muted); text-align: center; }
+.battle-arena-v3.bv3 .race-clock > .eyebrow:first-child { display: block; font: 700 9px var(--font-mono); letter-spacing: .1em; color: var(--muted); text-align: center; }
 .bv3 .race-clock > strong { min-width: 0; font: 400 44px/1 var(--font-arcade); color: var(--white); font-variant-numeric: tabular-nums; }
 .bv3 .race-clock > .eyebrow:last-of-type { display: none; }
 .bv3 .race-clock .round-score { display: flex; flex-direction: row; gap: 6px; width: auto; margin: 0; }
@@ -140,7 +140,7 @@
   .bv3-hud { grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr); padding-inline: 16px; gap: 12px; }
   .bv3 .race-clock { padding-inline: 4px; }
   .bv3 .race-clock > strong { font-size: 28px; }
-  .bv3 .race-clock > .eyebrow:first-child { font-size: 7px; }
+  .battle-arena-v3.bv3 .race-clock > .eyebrow:first-child { font-size: 7px; }
   .hud-id b { font-size: 15px; }
   .bv3 .battle-feed, .energy-stack small { display: none; }
   .energy-cells { width: 90px; }
@@ -158,7 +158,7 @@
   .hud-pct { font-size: 20px; }
   .hud-notch { margin: 0; }
   .bv3 .race-clock { padding: 4px 12px; border: 2px solid var(--edge); box-shadow: none; }
-  .bv3 .race-clock > .eyebrow:first-child { display: none; }
+  .battle-arena-v3.bv3 .race-clock > .eyebrow:first-child { display: none; }
   .bv3 .race-clock > strong { font-size: 24px; }
   .bv3 .race-clock .round-score { display: none; }
   .bv3-alert { padding: 8px 12px; }
@@ -265,3 +265,40 @@
   .race-to-go { font-size: 13px; }
   .race-rules-card { display: none; }
 }
+
+/* V3 / 79 row celebrations (replaces the glow card from arena.css). Hard shadows only. */
+.bv3 .row-celebration { place-items: center; }
+.bv3 .row-band { position: absolute; left: 0; right: 0; height: calc(100% / 9); background: color-mix(in srgb, var(--yellow) 55%, transparent); pointer-events: none; animation: row-band 900ms steps(4) forwards; }
+@keyframes row-band { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.bv3 .row-praise-card { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 20px; border: 3px solid var(--yellow); border-radius: 2px; background: var(--panel); box-shadow: 8px 8px 0 var(--yellow-deep); }
+.bv3 .row-praise-card strong { color: var(--yellow); font: 400 clamp(22px, 7cqw, 44px)/1 var(--font-arcade); text-shadow: 3px 3px 0 var(--yellow-deep); }
+.bv3 .row-praise-sub { display: flex; align-items: center; gap: 8px; }
+.bv3 .row-praise-label, .bv3 .row-praise-energy { font: 700 clamp(8px, 2cqw, 11px) var(--font-mono); letter-spacing: .08em; color: var(--white); }
+.bv3 .row-praise-energy { color: var(--yellow); }
+.bv3 .row-praise-blocks { display: flex; gap: 3px; }
+.bv3 .row-praise-blocks b { width: 8px; height: 8px; background: var(--yellow); }
+.bv3 .row-praise-card i { width: 8px; height: 8px; border-radius: 0; background: var(--yellow); }
+.bv3 .row-praise-card i:nth-of-type(2) { background: var(--blue); }
+.bv3 .row-praise-card i:nth-of-type(3) { background: var(--cyan); }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-reduced-motion=true]) .bv3 .local-battle-panel .row-praise-card { rotate: -4deg; } }
+/* Rival: compact red tag pinned to the top of their board. */
+.bv3 .is-rival.row-celebration { place-items: start center; }
+.bv3 .is-rival .row-praise-card { flex-direction: row; align-items: center; gap: 10px; margin-top: -14px; padding: 6px 12px; border: 0; background: var(--red); box-shadow: 4px 4px 0 var(--red-deep); }
+.bv3 .is-rival .row-praise-card strong { color: var(--white); font-size: clamp(13px, 4cqw, 20px); text-shadow: none; }
+.bv3 .is-rival .row-praise-sub { padding-left: 10px; border-left: 2px solid var(--white); }
+.bv3 .is-rival .row-praise-label, .bv3 .is-rival .row-praise-energy { color: var(--white); }
+.bv3 .is-rival .row-praise-card i { display: none; }
+@media (prefers-reduced-motion: reduce) { .bv3 .row-band { animation: none; opacity: .6; } }
+
+/* V3 / 80 attack announcements: filled block in the attack color, label | detail. */
+.bv3 .battle-announcements.skill-fog { --skill-color: var(--cyan); }
+.bv3 .battle-announcements.skill-freeze { --skill-color: var(--purple); }
+.bv3 .battle-announcements.skill-scramble { --skill-color: var(--orange); }
+.bv3 .battle-announcements.skill-shield { --skill-color: var(--green); }
+.bv3 .battle-announcements.skill-energy { --skill-color: var(--yellow); }
+.bv3 .battle-notification-line .battle-announcements:not(:empty):has(strong) { gap: 12px; background: var(--skill-color); border-color: var(--skill-color); }
+.bv3 .battle-notification-line .battle-announcements strong { font: 400 18px var(--font-arcade); color: var(--bg); }
+.bv3 .battle-notification-line .battle-announcements:has(strong) span { padding-left: 12px; border-left: 2px solid var(--bg); font: 700 10px var(--font-mono); letter-spacing: .08em; color: var(--bg); text-transform: uppercase; }
+.bv3 .battle-feed time { order: -1; }
+.bv3 .battle-notification-line .battle-announcements { height: auto; min-height: 0; }
+.bv3 ~ .battle-notification-line, .bv3 .battle-notification-line { top: 140px; }

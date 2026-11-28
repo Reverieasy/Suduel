@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MessageCircle, Send, X } from 'lucide-react'
+import { Avatar } from '../../components/Avatar'
 import { supabase } from '../../lib/supabase'
 import { loadChat, sendChat, type ChatMessage } from './chat'
 import type { RoomPlayer } from './types'
 
 export function RoomChat({roomId,userId,players,online}: {roomId:string;userId:string;players:RoomPlayer[];online:boolean}) {
-  const [open,setOpen]=useState(false), [messages,setMessages]=useState<ChatMessage[]>([]), [draft,setDraft]=useState(''), [error,setError]=useState(''), [sending,setSending]=useState(false)
-  const [unread,setUnread]=useState(false), [preview,setPreview]=useState<ChatMessage|null>(null)
+  const [open,setOpen]=useState(false), [messages,setMessages]=useState<ChatMessage[]>([]), [draft,setDraft]=useState(''), [sendError,setSendError]=useState(''), [syncError,setSyncError]=useState(''), [sending,setSending]=useState(false)
+  const [unread,setUnread]=useState(0), [preview,setPreview]=useState<ChatMessage|null>(null)
   const trigger=useRef<HTMLButtonElement>(null), input=useRef<HTMLTextAreaElement>(null), list=useRef<HTMLDivElement>(null), pending=useRef<{body:string;id:string}|null>(null), sendingRef=useRef(false)
   const isOpen=useRef(false)
   function merge(incoming:ChatMessage[]) {setMessages(current=>Array.from(new Map([...current,...incoming].map(message=>[message.id,message])).values()).sort((a,b)=>a.id-b.id).slice(-50))}
@@ -24,14 +25,14 @@ export function RoomChat({roomId,userId,players,online}: {roomId:string;userId:s
           for(const message of data)seen.add(message.id)
           // Existing history establishes the baseline; reconnect/poll duplicates never notify.
           if(initialized&&!isOpen.current&&incoming.length){
-            setUnread(true)
+            setUnread(count=>count+incoming.length)
             setPreview(incoming.at(-1)!)
           }
           initialized=true
-          merge(data);setError('')
+          merge(data);setSyncError('')
         }
       }
-      catch {if(active)setError('Chat could not sync. Retrying…')}
+      catch {if(active)setSyncError('Chat could not sync. Retrying…')}
       finally {loading=false;if(active&&refreshAgain){refreshAgain=false;void refresh()}}
     }
     void refresh()
@@ -46,24 +47,29 @@ export function RoomChat({roomId,userId,players,online}: {roomId:string;userId:s
     return ()=>window.clearTimeout(timer)
   },[preview])
   useEffect(()=>{list.current?.scrollTo({top:list.current.scrollHeight})},[messages,open])
-  function show() {isOpen.current=true;setOpen(true);setUnread(false);setPreview(null)}
+  function show() {isOpen.current=true;setOpen(true);setUnread(0);setPreview(null)}
   function close() {isOpen.current=false;setOpen(false);trigger.current?.focus()}
   async function send() {
     const body=draft.trim()
     if(!body||!online||sendingRef.current)return
-    sendingRef.current=true;setSending(true);setError('')
+    sendingRef.current=true;setSending(true);setSendError('')
     const request=pending.current?.body===body?pending.current:{body,id:crypto.randomUUID()}
     pending.current=request
     try {const message=await sendChat(roomId,body,request.id);merge([message]);setDraft('');pending.current=null}
-    catch(failure) {setError(failure instanceof Error?failure.message:typeof failure==='object'&&failure&&'message' in failure?String(failure.message):'Message could not be sent. Try again.')}
+    catch(failure) {setSendError(failure instanceof Error?failure.message:typeof failure==='object'&&failure&&'message' in failure?String(failure.message):'Message could not be sent. Try again.')}
     finally {sendingRef.current=false;setSending(false);input.current?.focus()}
   }
-  return <><button ref={trigger} className="icon-button room-chat-trigger" aria-label="Opponent chat" aria-expanded={open} aria-describedby={unread?`chat-unread-${roomId}`:undefined} onClick={()=>open?close():show()}><MessageCircle size={17}/>{unread&&<><span className="chat-unread-dot" aria-hidden="true"/><span id={`chat-unread-${roomId}`} className="sr-only">Unread messages</span></>}</button>{!open&&preview&&createPortal(<aside className="chat-preview" role="status" aria-live="polite" aria-atomic="true">
-    <button className="chat-preview-message" aria-label="Open unread opponent message" onClick={show}><strong>@{players.find(player=>player.user_id===preview.user_id)?.username??'Opponent'}</strong><p>{preview.body}</p><small>Click to open chat</small></button><button className="icon-button chat-preview-dismiss" aria-label="Dismiss message preview" onClick={()=>setPreview(null)}><X size={14}/></button>
+  const error=sendError||syncError
+  const rival=players.find(player=>player.user_id!==userId)
+  const nameOf=(id:string)=>players.find(player=>player.user_id===id)?.username??'Opponent'
+  const time=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+  // V3 / 77 chat panel and 81 new-message toast. Sync, retry and notification logic are unchanged.
+  return <><button ref={trigger} className="icon-button room-chat-trigger" aria-label="Opponent chat" aria-expanded={open} aria-describedby={unread?`chat-unread-${roomId}`:undefined} onClick={()=>open?close():show()}><MessageCircle size={17}/>{unread>0&&<><span className="chat-unread-dot" aria-hidden="true">{unread>9?'9+':unread}</span><span id={`chat-unread-${roomId}`} className="sr-only">Unread messages</span></>}</button>{!open&&preview&&createPortal(<aside className="chat-preview" role="status" aria-live="polite" aria-atomic="true">
+    <button className="chat-preview-message" aria-label="Open unread opponent message" onClick={show}><Avatar name={nameOf(preview.user_id)} tone="red" size={32}/><span><strong>@{nameOf(preview.user_id)}</strong><p>{preview.body}</p></span></button><button className="icon-button chat-preview-dismiss" aria-label="Dismiss message preview" onClick={()=>setPreview(null)}><X size={14}/></button>
   </aside>,document.body)}{open&&createPortal(<section className="room-chat" role="dialog" aria-label="Opponent chat" onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();close()}}}>
-    <header><div><strong>OPPONENT CHAT</strong><small>Only players in this room</small></div><button className="icon-button" aria-label="Close chat" onClick={close}><X size={17}/></button></header>
-    <div className="room-chat-messages" ref={list} role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions">{messages.length?messages.map(message=><div className={`chat-message${message.user_id===userId?' chat-own':''}`} key={message.id}><strong>{message.user_id===userId?'You':`@${players.find(player=>player.user_id===message.user_id)?.username??'Opponent'}`}</strong><p>{message.body}</p></div>):<p className="chat-empty">Say hello to your opponent.</p>}</div>
+    <header>{rival&&<Avatar name={rival.username} url={rival.avatar_url} tone="red" size={36}/>}<div><strong>CHAT · {(rival?.username??'OPPONENT').toUpperCase()}</strong><small>Only players in this room</small></div><button className="icon-button" aria-label="Close chat" onClick={close}><X size={17}/></button></header>
+    <div className="room-chat-messages" ref={list} role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions">{messages.length?messages.map(message=>{const own=message.user_id===userId;return <div className={`chat-message${own?' chat-own':''}`} key={message.id}><span className="sr-only">{own?'You':`@${nameOf(message.user_id)}`}: </span><p>{message.body}</p><time dateTime={message.created_at}>{time(message.created_at)}</time></div>}):<p className="chat-empty">Say hello to your opponent.</p>}</div>
     {(!online||error)&&<p className="chat-error" role="status">{!online?'Reconnecting. Your draft is saved.':error}</p>}
-    <form onSubmit={event=>{event.preventDefault();void send()}}><label className="sr-only" htmlFor={`chat-${roomId}`}>Message your opponent</label><textarea id={`chat-${roomId}`} ref={input} value={draft} maxLength={300} rows={2} placeholder="Good luck, solver!" onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();void send()}}}/><div><small>{draft.length}/300 · Enter to send</small><button className="button button-small" aria-label="Send message" disabled={!draft.trim()||sending||!online}><Send size={14}/>{sending?'SENDING':'SEND'}</button></div></form>
+    <form onSubmit={event=>{event.preventDefault();void send()}}><label className="sr-only" htmlFor={`chat-${roomId}`}>Message your opponent</label><textarea id={`chat-${roomId}`} ref={input} value={draft} maxLength={300} rows={1} placeholder="Say something…" onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();void send()}}}/><button className="chat-send" aria-label="Send message" disabled={!draft.trim()||sending||!online}><Send size={16}/></button>{draft.length>250&&<small className="chat-count">{draft.length}/300</small>}</form>
   </section>,document.body)}</>
 }

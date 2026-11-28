@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, Menu, Volume2, X } from 'lucide-react'
 import { Wordmark } from '../components/Wordmark'
 import { Avatar } from '../components/Avatar'
-import { Alert } from '../components/ui/Feedback'
 import { useAuth } from '../features/auth/store'
 import { AudioSettings } from '../features/audio/AudioSettings'
 import { requireBackend } from '../lib/supabase'
@@ -34,7 +33,7 @@ export function Shell() {
   const accountRef = useRef<HTMLDivElement>(null)
   async function logout() {
     const { error } = await requireBackend().auth.signOut()
-    if (error) setSignoutError('Sign-out failed. Please retry.')
+    if (error) setSignoutError('Network hiccup. Try again in a moment.')
     else { setMenu(false); setAccount(false); navigate('/') }
   }
   const main = useRef<HTMLElement>(null)
@@ -99,7 +98,7 @@ export function Shell() {
     </nav>}
     </header>
     {soundSettings && <AudioSettings onClose={() => setSoundSettings(false)} />}
-    {signoutError && <div className="toast-slot"><Alert tone="error">{signoutError}</Alert></div>}
+    {signoutError && <div className="toast-slot"><div className="header-toast" role="alert"><div><strong>COULDN’T SIGN YOU OUT</strong><p>{signoutError}</p></div><button className="button button-outline" onClick={() => { setSignoutError(null); void logout() }}>RETRY</button></div></div>}
     <main id="main" ref={main} tabIndex={-1}><ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary></main>
     <ReturnToGame/>
     <footer className="site-footer"><Link to="/" aria-label="SUDUEL home"><Wordmark /></Link>

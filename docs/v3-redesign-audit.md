@@ -125,8 +125,8 @@ These rules use soft (blurred) shadows or radial glows, which V3 doesn't allow. 
 | `battle.css .shield-aura` | inset 16px glow, 8px radius, #2fcb99 | 3px `--shield` border, 4px radius |
 | `battle.css .scramble-accent` | inset 12px glow, #ffa939 | 3px `--scramble` border |
 | `battle.css .visual-block .impact-ring` | 12px green glow | hard ring, no shadow |
-| `arena.css .row-praise-card` (+ `strong`, `.is-rival`) | 13px/25px glows, 9px radius, gradients | hard offset shadow, flat fill, 4px radius |
 
+Row celebrations were moved to V3 in Phase 3 piece 6 (`v3/battle.css`), so they are off this list.
 The fog plumes (`.plume-back`/`.plume-front`) are raster art with `filter: brightness()` only. That counts as art, not glow.
 
 ## Phase 4 additions from Phase 3 review (2026-11-28)

@@ -130,7 +130,9 @@ test('Audio decodes local assets after interaction, preferences persist, and mut
 })
 
 test('Timer urgency follows authoritative time and waits at zero for a server result', async ({ page }) => {
-  await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=30500')
+  // 2.5s of headroom before the 30s warning: the fixture clock starts at module load, and a slow
+  // dev-server render used to land after 30.5s, so "normal" was never observed (flaky on main).
+  await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=32500')
   await expect(page.locator('.race-clock')).toHaveClass(/timer-normal/)
   await expect(page.locator('.race-clock')).toHaveClass(/timer-warning/)
   await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=10500')

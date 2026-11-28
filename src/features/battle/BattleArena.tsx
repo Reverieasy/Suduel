@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Eraser, Pencil, Settings, LogOut, RefreshCw } from 'lucide-react'
+import { Eraser, Home, Pencil, Settings, LogOut, RefreshCw } from 'lucide-react'
 import { Avatar } from '../../components/Avatar'
-import { Wordmark } from '../../components/Wordmark'
+import { EffectBadge } from '../../components/ui/Attack'
 import { SudokuGrid } from '../sudoku/SudokuGrid'
 import { progressPercent, type RoomSnapshot, type BattleBoard } from '../multiplayer/types'
-import { BattleHud } from './BattleHud'
+import { BattleHud, EnergyStack } from './BattleHud'
 import { MatchTimer } from './MatchTimer'
 import { NumberPad } from './NumberPad'
 import { OpponentBoard } from './OpponentBoard'
@@ -13,10 +13,11 @@ import { MistakePressure } from './MistakePressure'
 import { BattleFeed } from './BattleFeed'
 import { AttackFlights, BattleAnnouncements, PressureTransfers, ScreenEffects } from './ScreenEffects'
 import { useFeedback } from './feedback'
-import { fogCells, validKeypad, NORMAL_KEYPAD, displayDigit, canonicalDigit } from './rules'
+import { fogCells, validKeypad, NORMAL_KEYPAD, displayDigit, canonicalDigit, DISCONNECT_GRACE_MS, type Skill } from './rules'
 import { audioManager } from '../audio/manager'
 import { RowCelebration } from './RowCelebration'
 import { FreezeAtmosphere } from './FreezeAtmosphere'
+import '../../styles/v3/battle.css'
 
 interface Props { snapshot: RoomSnapshot; userId: string; now: number; busy: boolean; online: boolean; connection: string; command: (name: string, payload?: Record<string,string|number|boolean>) => Promise<void>; forfeit: () => void; menu: () => void; resync?: () => void; chat?: ReactNode }
 export function BattleArena({ snapshot: s, userId, now, busy, online, connection, command, forfeit, menu, resync, chat }: Props) {
@@ -60,25 +61,52 @@ export function BattleArena({ snapshot: s, userId, now, busy, online, connection
   const toggle = useCallback(() => setPencil((value) => !value),[])
   const ownPercent = progressPercent(own.correct_cells,match.clues), rivalPercent = progressPercent(other.correct_cells,rivalBoard.clues)
   const rivalOffline = now-Date.parse(rival.last_seen)>15000
-  return <div className={`battle-arena-v3${rivalView?' viewing-rival':''}`}>
+  const graceLeft = Math.max(0, Math.ceil((DISCONNECT_GRACE_MS - (now - Date.parse(rival.last_seen))) / 1000))
+  // Digits left per displayed digit on your board (presentation only; follows Scramble's display mapping).
+  const remaining = useMemo(() => { const left: Record<number, number> = {}; for (let d = 1; d <= 9; d++) left[d] = 9 - shownEntries.filter((n) => n === d).length; return left }, [shownEntries])
+  const inputStatus = recovering ? 'RECOVERING · 0.5s' : frozen ? 'FROZEN' : scrambled ? 'BOARD DIGITS SHUFFLED' : Date.parse(state.freeze_immunity_until ?? '') > now ? 'FREEZE IMMUNITY' : '1–9 · N NOTES · DEL ERASE'
+  return <div className={`battle-arena-v3 bv3${rivalView ? ' viewing-rival' : ''}${rivalOffline ? ' rival-offline' : ''}`}>
     <FreezeAtmosphere active={frozen}/>
-    <header className="battle-header"><Link to="/" aria-label="SUDUEL home"><Wordmark /></Link><span className="arena-mode">BATTLE · ROUND {match.round_number}</span><span className={`battle-connection ${online?'green':'yellow'}`} role="status">{connection==='live'?'LIVE':online?'SYNCING':'OFFLINE'}</span>{chat}{resync&&<button className="icon-button" onClick={resync} aria-label="Resync boards"><RefreshCw size={15}/></button>}<button className="icon-button" onClick={menu} aria-label="Match menu"><Settings size={18}/></button><button className="quiet-button" onClick={forfeit} disabled={busy} aria-label="Leave Battle series"><LogOut size={15}/><span>LEAVE</span></button></header>
+    <header className="bv3-hud">
+      <div className="hud-side hud-you">
+        <div className="hud-id"><Avatar name={me.username} url={me.avatar_url} size={48}/><div><b>{me.username.toUpperCase()}</b><small>YOU</small></div><strong className="hud-pct">{ownPercent}%</strong></div>
+        <span className="cells-bar" aria-hidden="true"><i style={{ width: `${ownPercent}%` }}/></span>
+      </div>
+      <div className="hud-notch"><MatchTimer snapshot={s} now={now} userId={userId}/></div>
+      <div className="hud-side hud-rival">
+        <div className="hud-id"><strong className="hud-pct">{rivalPercent}%</strong><div><b>{rival.username.toUpperCase()}</b><small>{rivalOffline ? 'OFFLINE' : 'LIVE'}</small></div><Avatar name={rival.username} url={rival.avatar_url} tone="red" size={48}/></div>
+        <span className="cells-bar" aria-hidden="true"><i style={{ width: `${rivalPercent}%` }}/></span>
+      </div>
+    </header>
+    {rivalOffline && <div className="bv3-alert" role="status"><b>{rival.username.toUpperCase()} DISCONNECTED</b><span>CLOCK STILL RUNNING · {graceLeft}s GRACE LEFT</span></div>}
     <div className="battle-view-switch" role="group" aria-label="Choose board view"><button aria-pressed={!rivalView} onClick={() => setRivalView(false)}>YOUR GRID · {ownPercent}%</button><button aria-pressed={rivalView} onClick={() => setRivalView(true)}>RIVAL GRID · {rivalPercent}%</button></div>
     <div className="battle-board-arena"><AttackFlights matchId={match.id}/><PressureTransfers matchId={match.id} userId={userId}/>
-      <section className="battle-board-panel local-battle-panel" aria-label="Your battle board"><div className="battle-player-heading"><Avatar name={me.username} url={me.avatar_url}/><div><h2>YOU <small>@{me.username}</small></h2><progress max={100} value={ownPercent} aria-label="Your progress"/></div><strong className="blue">{ownPercent}%</strong></div>
-        <div className="battle-grid-container"><div className="battle-grid-stack"><SudokuGrid clues={shownClues} values={shownEntries} notes={shownNotes} selected={selected} pencil={pencil} invalid={invalid} hiddenCells={hiddenCells} disabled={disabled} describedBy="battle-input-status" onSelect={select} onPlace={place} onToggleNotes={toggle}/><ScreenEffects effects={localEffects} now={now} matchId={match.id} playerId={userId}/><RowCelebration matchId={match.id} playerId={userId}/>{countdown>0&&<div className="race-countdown" role="status"><strong>{countdown}</strong><span>GET READY</span></div>}</div></div>
-        <div className="battle-local-controls"><NumberPad digits={NORMAL_KEYPAD} disabled={disabled} place={place}/><div className="battle-utilities"><button disabled={disabled} aria-pressed={pencil} onClick={toggle}><Pencil size={14}/> NOTES {pencil?'ON':'OFF'}</button><button disabled={disabled} onClick={() => place(0)}><Eraser size={14}/> ERASE</button><span id="battle-input-status" role="status">{recovering?'RECOVERING · 0.5s':frozen?'FROZEN':scrambled?'BOARD DIGITS SHUFFLED':Date.parse(state.freeze_immunity_until ?? '')>now?'FREEZE IMMUNITY':'1–9 · N NOTES · DEL ERASE'}</span></div></div>
-        <MistakePressure snapshot={s} playerId={userId} label="Your"/>
+      <section className="battle-board-panel local-battle-panel" aria-label="Your battle board">
+        <div className="battle-grid-container"><div className="battle-grid-stack"><SudokuGrid clues={shownClues} values={shownEntries} notes={shownNotes} selected={selected} pencil={pencil} invalid={invalid} hiddenCells={hiddenCells} disabled={disabled} describedBy="battle-input-status" onSelect={select} onPlace={place} onToggleNotes={toggle}/><ScreenEffects effects={localEffects} now={now} matchId={match.id} playerId={userId}/><RowCelebration matchId={match.id} playerId={userId}/>{countdown>0&&<div className="race-countdown" role="status"><span className="mono-label yellow">ROUND {match.round_number} · GET READY</span><strong>{countdown}</strong><span className="countdown-names"><b className="blue">{me.username.toUpperCase()}</b> VS <b className="red">{rival.username.toUpperCase()}</b></span></div>}</div></div>
+        <div className="board-label"><span className="mono-label blue">YOUR GRID</span><span id="battle-input-status" role="status">{inputStatus}</span></div>
       </section>
-      <section className="battle-center" aria-label="Match timer and round score"><MatchTimer snapshot={s} now={now} userId={userId}/></section>
-      <section className="battle-board-panel rival-battle-panel" aria-label="Opponent battle board"><div className="battle-player-heading"><Avatar name={rival.username} url={rival.avatar_url} opponent/><div><h2>RIVAL <small>@{rival.username}</small></h2><progress max={100} value={rivalPercent} aria-label="Opponent progress"/></div><strong className="red">{rivalPercent}%</strong></div>
+      <section className="battle-center" aria-label="Energy and match feed">
+        <EnergyStack snapshot={s} userId={userId}/>
+        <MistakePressure snapshot={s} playerId={userId} label="Your"/>
+        <BattleFeed snapshot={s} userId={userId}/>
+      </section>
+      <section className="battle-board-panel rival-battle-panel" aria-label="Opponent battle board">
+        <div className="rival-head"><span className="mono-label red">THEIR GRID · LIVE</span><span className="rival-effects">{remoteEffects.map((e) => <EffectBadge key={e.id} skill={e.skill as Skill} label={`${e.skill} · ${Math.max(0,(Date.parse(e.expires_at)-now)/1000).toFixed(0)}s`}/>)}</span></div>
         <div className="battle-grid-container"><div className="battle-grid-stack"><OpponentBoard board={shownRival} changedCell={typeof latestMove?.payload.cell==='number'?latestMove.payload.cell:undefined}/><ScreenEffects effects={remoteEffects} now={now} matchId={match.id} playerId={rival.user_id} audible={false}/><RowCelebration matchId={match.id} playerId={rival.user_id} rival/></div></div>
-        <div className="rival-status"><strong aria-label="Rival energy">RIVAL ENERGY <b>{rivalState.energy} / {battle.series.rules.maxEnergy}</b></strong><span>{rivalOffline?'CONNECTION INTERRUPTED · GRACE PERIOD':remoteEffects.length?remoteEffects.map((e) => `${e.skill.toUpperCase()} ${Math.max(0,(Date.parse(e.expires_at)-now)/1000).toFixed(1)}s`).join(' · '):'LIVE CONFIRMED ENTRIES · READ ONLY'}</span><small>{battle.series.rules.puzzleAssignment?.startsWith('independent-')?'INDEPENDENT PUZZLES · SAME DIFFICULTY':'LEGACY SHARED PUZZLE'}</small></div>
+        <div className="rival-status">
+          <div><strong aria-label="Rival energy">{rivalState.energy} / {battle.series.rules.maxEnergy}</strong><span>ENERGY</span></div>
+          <div><strong>{rivalState.genuine_mistakes}</strong><span>MISTAKES</span></div>
+          <div><strong>{rivalPercent}%</strong><span>FILLED</span></div>
+          <small>{rivalOffline ? 'CONNECTION INTERRUPTED · GRACE PERIOD' : battle.series.rules.puzzleAssignment?.startsWith('independent-') ? 'INDEPENDENT PUZZLES · SAME DIFFICULTY' : 'LEGACY SHARED PUZZLE'}</small>
+        </div>
         <MistakePressure snapshot={s} playerId={rival.user_id} label="Rival"/>
       </section>
     </div>
-    <BattleHud snapshot={s} userId={userId} now={now} disabled={busy||!online||countdown>0||ended} cast={(skill) => void command('cast',{match_id:match.id,skill,battle_version:state.version})}/>
+    <footer className="bv3-dock">
+      <div className="input-dock"><span className="mono-label">INPUT · 1–9 KEYS</span><div className="input-row"><div className="battle-local-controls"><NumberPad digits={NORMAL_KEYPAD} disabled={disabled} place={place} remaining={remaining}/></div><span className="dock-sep" aria-hidden="true"/><div className="battle-utilities"><button disabled={disabled} onClick={() => place(0)}><Eraser size={18}/> ERASE</button><button disabled={disabled} aria-pressed={pencil} onClick={toggle} className={pencil ? 'is-on' : ''}><Pencil size={18}/> NOTES</button></div></div></div>
+      <BattleHud snapshot={s} userId={userId} now={now} disabled={busy||!online||countdown>0||ended} cast={(skill) => void command('cast',{match_id:match.id,skill,battle_version:state.version})}/>
+      <div className="dock-utils"><span className={`battle-connection ${online?'green':'yellow'}`} role="status">{connection==='live'?'LIVE':online?'SYNCING':'OFFLINE'}</span>{chat}<Link to="/" className="square-button" aria-label="SUDUEL home"><Home size={16}/></Link>{resync&&<button className="square-button" onClick={resync} aria-label="Resync boards"><RefreshCw size={16}/></button>}<button className="square-button" onClick={menu} aria-label="Match menu"><Settings size={18}/></button><button className="square-button" onClick={forfeit} disabled={busy} aria-label="Leave Battle series"><LogOut size={16}/></button></div>
+    </footer>
     <div className="battle-notification-line"><BattleAnnouncements matchId={match.id}/><span className="compact-arena-notice">COMPACT VIEW · SCROLL THE BOARD PANEL IF NEEDED</span></div>
-    <BattleFeed snapshot={s} userId={userId}/>
   </div>
 }

@@ -34,7 +34,8 @@ for (const [width,height] of [[1920,1080],[1600,900],[1440,900],[1366,768],[768,
       const a=await own.boundingBox(), b=await rival.boundingBox()
       expect(clock!.x).toBeGreaterThan(a!.x+a!.width)
       expect(clock!.x+clock!.width).toBeLessThan(b!.x)
-      expect(Math.abs(a!.width-b!.width)).toBeLessThan(1)
+      // V3: your board is at least as large as the rival board (design 02).
+      expect(a!.width).toBeGreaterThanOrEqual(b!.width-1)
       expect(a!.width).toBeGreaterThan(width>=1300?300:230)
     } else {
       await expect(rival).toBeHidden()

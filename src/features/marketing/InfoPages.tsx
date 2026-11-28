@@ -23,15 +23,15 @@ export function HowToPlay() {
       <li className="rule-card tone-blue"><div className="rule-top"><span className="rule-n">1</span><span className="mono-label">RULE 1</span></div>
         <div className="rule-visual" aria-hidden="true"><span className="mini-3x3">{[5, 3, 0, 0, 7, 0, 6, 0, 0].map((d, i) => <i key={i} className={i === 4 ? 'hl' : ''}>{d || ''}</i>)}</span></div>
         <h2>NO REPEATS</h2><p>Every row, column and 3×3 box gets 1–9 exactly once. Same Sudoku you already know.</p></li>
-      <li className="rule-card tone-yellow"><div className="rule-top"><span className="rule-n">2</span><span className="mono-label">RULE 2</span></div>
+      <li className="rule-card tone-yellow"><div className="rule-top"><span className="rule-n">2</span><span className="mono-label">RULE 2 · BATTLE</span></div>
         <div className="rule-visual" aria-hidden="true"><span className="energy-rows">{([['ROW', rules.rewards.row], ['COLUMN', rules.rewards.column], ['BOX', rules.rewards.box]] as const).map(([k, v]) => <span key={k}><b>{k}</b><span>{Array.from({ length: v }, (_, i) => <i key={i} />)}</span><em>+{v}</em></span>)}</span></div>
         <h2>COMPLETE TO CHARGE</h2><p>A finished row or column adds {rules.rewards.row} energy, a finished box adds {rules.rewards.box}. Each one pays once per round. Max {rules.maxEnergy}.</p></li>
-      <li className="rule-card tone-red"><div className="rule-top"><span className="rule-n">3</span><span className="mono-label">RULE 3</span></div>
+      <li className="rule-card tone-red"><div className="rule-top"><span className="rule-n">3</span><span className="mono-label">RULE 3 · BATTLE</span></div>
         <div className="rule-visual stack" aria-hidden="true"><AttackCardStatic skill="fog" cost={rules.skills.fog.cost} detail={`Hides their board · ${s(rules.skills.fog.durationMs)}s`} /><AttackCardStatic skill="freeze" cost={rules.skills.freeze.cost} detail={`Locks input · ${s(rules.skills.freeze.durationMs)}s`} /></div>
         <h2>SPEND TO ATTACK</h2><p>Attacks land on their board instantly. There is a {s(rules.cooldownMs)}s shared cooldown between attacks, and {s(rules.freezeImmunityMs)}s of freeze immunity after a freeze ends.</p></li>
-      <li className="rule-card tone-purple"><div className="rule-top"><span className="rule-n">4</span><span className="mono-label">RULE 4</span></div>
+      <li className="rule-card tone-purple"><div className="rule-top"><span className="rule-n">4</span><span className="mono-label">RULE 4 · BY MODE</span></div>
         <div className="rule-visual" aria-hidden="true"><MistakeMeter level={2} threshold={pressure.threshold} note={`${pressure.threshold} MISTAKES = RIVAL +${pressure.energyPerBreak}`} /></div>
-        <h2>MISTAKES FEED THEM</h2><p>A wrong number locks entry for {s(pressure.recoveryMs)}s and does not change the board. Every {pressure.threshold} mistakes gives your rival +{pressure.energyPerBreak} energy, up to {pressure.maxRewardsPerRound === 2 ? 'twice' : `${pressure.maxRewardsPerRound} times`} per round.</p></li>
+        <h2>MISTAKES COST YOU</h2><p><b>Battle:</b> a wrong number locks entry for {s(pressure.recoveryMs)}s and does not change the board. Every {pressure.threshold} mistakes gives your rival +{pressure.energyPerBreak} energy, up to {pressure.maxRewardsPerRound === 2 ? 'twice' : `${pressure.maxRewardsPerRound} times`} per round.</p><p><b>Classic Race:</b> a wrong number is rejected and counts as a mistake. No lock, no energy.</p></li>
     </ol>
 
     <section className="arsenal-table" aria-labelledby="arsenal-table-title">
@@ -46,7 +46,7 @@ export function HowToPlay() {
 
     <ul className="rule-notes">
       <li className="tone-blue"><h3>BATTLE</h3><p>Best of 3. A drawn round replays with a fresh grid.</p></li>
-      <li className="tone-cyan"><h3>CLASSIC RACE</h3><p>One round. No attacks, no energy. Fastest fill wins.</p></li>
+      <li className="tone-cyan"><h3>CLASSIC RACE</h3><p>One round. No attacks, no energy, no entry lock. Fastest fill wins.</p></li>
       <li className="tone-red"><h3>FORFEIT</h3><p>Leaving concedes the whole series, not just the round.</p></li>
       <li className="tone-yellow"><h3>DISCONNECTS</h3><p>Your rival gets {s(DISCONNECT_GRACE_MS)}s to come back. The clock keeps running.</p></li>
     </ul>

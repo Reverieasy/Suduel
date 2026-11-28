@@ -143,7 +143,7 @@ test('Timer urgency follows authoritative time and waits at zero for a server re
   await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=100')
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true })).toHaveAttribute('aria-disabled','true')
   await expect(page.locator('.race-clock')).toContainText('SERVER IS CONFIRMING')
-  await expect(page.getByRole('heading', { name: 'YOU WIN!' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'YOU WIN.' })).toHaveCount(0)
 })
 
 test('Room confirmation submits the current match ID and renders the authoritative series winner', async ({ page }) => {
@@ -180,7 +180,7 @@ test('Room confirmation submits the current match ID and renders the authoritati
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true }).locator('.invalid')).toHaveCount(0)
   await page.getByRole('button', { name: 'Leave Battle series', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'FORFEIT', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'NEXT TIME IS YOURS.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'SO CLOSE.' })).toBeVisible()
   expect(forfeited).toMatchObject({ code: 'A1B2C3D4', match_id: expect.any(String) })
   expect(forfeited!.match_id).toBe(current!.match!.id)
 })

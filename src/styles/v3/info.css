@@ -20,6 +20,8 @@
 .rule-visual.stack .attack-card { margin: 0; box-shadow: none; }
 .rule-card h2 { font: 400 22px/1.15 var(--font-arcade); letter-spacing: .03em; color: var(--white); }
 .rule-card p { font: 400 14px/1.5 var(--font-sans); color: var(--muted); }
+.rule-card p b { color: var(--white); font-weight: 600; }
+.rule-card p + p { margin-top: 6px; }
 .mini-3x3 { display: grid; grid-template-columns: repeat(3, 42px); grid-auto-rows: 42px; gap: 2px; padding: 2px; background: var(--edge); }
 .mini-3x3 i { display: grid; place-items: center; background: var(--panel); font: 700 18px var(--font-game); font-style: normal; color: var(--white); }
 .mini-3x3 i.hl { background: color-mix(in srgb, var(--blue) 40%, var(--panel)); color: var(--blue); }

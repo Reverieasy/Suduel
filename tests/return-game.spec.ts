@@ -120,7 +120,7 @@ test('An intentional forfeit clears the return reminder',async({page})=>{
   const server=await fixture(page)
   await page.getByRole('button',{name:'Leave Battle series'}).click()
   await page.getByRole('button',{name:'FORFEIT',exact:true}).click()
-  await expect(page.getByText('MATCH COMPLETE / BATTLE SERIES')).toBeVisible()
+  await expect(page.getByRole('heading',{name:'SO CLOSE.'})).toBeVisible()
   await page.getByRole('link',{name:'SUDUEL home',exact:true}).first().click()
   await expect(page.getByRole('link',{name:'RETURN TO GAME'})).toHaveCount(0)
   expect(server.reads).toBe(0)

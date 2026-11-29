@@ -12,10 +12,10 @@ import { tierTone, useMyRating } from '../features/ranked/useMyRating'
 
 type NavItem = { to: string; label: string; bar?: 'yellow' | 'green' }
 // Shop is added to the signed-in nav once its page ships (Phase 4).
-const SHOP_ENABLED = false
+const SHOP_ENABLED = true
 const signedInLinks: NavItem[] = [{ to: '/play', label: 'Play' }, { to: '/ranked', label: 'Ranked' }, { to: '/leaderboard', label: 'Leaderboard' }, { to: '/community', label: 'Community' }, { to: '/locker', label: 'Locker' }, ...(SHOP_ENABLED ? [{ to: '/shop', label: 'Shop' }] : [])]
 const guestLinks: NavItem[] = [{ to: '/practice', label: 'Practice' }, { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }, { to: '/leaderboard', label: 'Leaderboard' }]
-const mobileSignedIn: NavItem[] = [{ to: '/play', label: 'Play' }, { to: '/ranked', label: 'Ranked', bar: 'yellow' }, { to: '/practice', label: 'Practice', bar: 'green' }, { to: '/leaderboard', label: 'Leaderboard' }, { to: '/community', label: 'Community' }, { to: '/locker', label: 'Locker' }, { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }]
+const mobileSignedIn: NavItem[] = [{ to: '/play', label: 'Play' }, { to: '/ranked', label: 'Ranked', bar: 'yellow' }, { to: '/practice', label: 'Practice', bar: 'green' }, { to: '/leaderboard', label: 'Leaderboard' }, { to: '/community', label: 'Community' }, { to: '/locker', label: 'Locker' }, ...(SHOP_ENABLED ? [{ to: '/shop', label: 'Shop' }] : []), { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }]
 const mobileGuest: NavItem[] = [{ to: '/play', label: 'Play' }, { to: '/practice', label: 'Practice', bar: 'green' }, { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }, { to: '/leaderboard', label: 'Leaderboard' }]
 const footerLinks = [{ to: '/practice', label: 'Practice' }, { to: '/how-to-play', label: 'How to Play' }, { to: '/features', label: 'Features' }, { to: '/leaderboard', label: 'Leaderboard' }, { to: '/community', label: 'Community' }]
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']

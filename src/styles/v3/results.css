@@ -109,3 +109,13 @@
   .series-score strong { font-size: 40px; }
   .waiting-box b { font-size: 14px; padding: 12px 14px; }
 }
+
+/* Rematch countdown (frames 64/65): 30 hard segments, one per second. */
+.rematch-timer { display: grid; gap: 6px; margin-top: 16px; }
+.rematch-bar { display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; }
+.rematch-bar i { height: 8px; background: color-mix(in srgb, var(--edge) 80%, transparent); }
+.rematch-timer.tone-red .rematch-bar i.on { background: var(--red); }
+.rematch-timer.tone-yellow .rematch-bar i.on { background: var(--yellow); }
+.rematch-timer small { font: 700 9px var(--font-mono); letter-spacing: .12em; }
+.rematch-timer.tone-red small { color: var(--red); }
+.rematch-timer.tone-yellow small { color: var(--yellow); }

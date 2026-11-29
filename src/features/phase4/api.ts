@@ -81,3 +81,15 @@ export async function loadMyRank(userId: string): Promise<{ rank: number; rating
   const { count, error } = await db.from('player_ratings').select('user_id', { count: 'exact', head: true }).gt('ranked_matches', 0).gt('rating', row.rating)
   return error || count === null ? null : { rank: count + 1, rating: row.rating, tier: row.rank_tier }
 }
+
+/** Shop catalog. Guests read it through the cosmetics_guest_read policy (Phase 4); owned items only when signed in. */
+export async function loadShop(userId?: string) {
+  const db = client()
+  const [items, inventory] = await Promise.all([
+    db.from('cosmetic_items').select('id,slug,name,category,description,is_default,preview').order('category').order('name'),
+    userId ? db.from('player_inventory').select('item_id').eq('user_id', userId) : Promise.resolve({ data: [], error: null }),
+  ])
+  if (items.error || inventory.error) throw new Error('The shop catalog could not be loaded.')
+  return { items: (items.data ?? []) as ShopItem[], owned: new Set(((inventory.data ?? []) as { item_id: string }[]).map((r) => r.item_id)) }
+}
+export type ShopItem = { id: string; slug: string; name: string; category: string; description: string; is_default: boolean; preview: { color?: string; rarity?: string } | null }

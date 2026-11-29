@@ -16,10 +16,10 @@ export const BADGE_ICON: Record<Skill, string> = { fog: '/v3/badge-fog.svg', fre
 export const BOARD_SKINS = {
   classic: { name: 'Classic Blue', rarity: 'DEFAULT' },
   solar: { name: 'Gold Rush', rarity: 'EPIC' },
-  void: { name: 'Void', rarity: 'LEGENDARY' },
+  void: { name: 'Void', rarity: 'EPIC' },
   arctic: { name: 'Arctic', rarity: 'RARE' },
   mint: { name: 'Mint', rarity: 'RARE' },
-  inferno: { name: 'Inferno', rarity: 'EPIC' },
+  inferno: { name: 'Inferno', rarity: 'LEGENDARY' },
   carbon: { name: 'Carbon', rarity: 'RARE' },
 } as const
 export type BoardSkinId = keyof typeof BOARD_SKINS

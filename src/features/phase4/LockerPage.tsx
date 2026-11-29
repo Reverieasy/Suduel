@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Check, Lock } from 'lucide-react'
 import { useAuth } from '../auth/store'
 import { Alert } from '../../components/ui/Feedback'
@@ -21,7 +22,9 @@ const displayName = (item: Item) => isBoardSkin(item.slug) ? BOARD_SKINS[item.sl
 /** V3 / 10 Locker: loadout preview plus the owned collection. Equipping uses the existing equip_cosmetic RPC. */
 export default function LockerPage() {
   const { session, profile } = useAuth()
-  const [tab, setTab] = useState('board_skin')
+  const [params] = useSearchParams()
+  const wanted = params.get('item')
+  const [tab, setTab] = useState(params.get('tab') === 'title' ? 'title' : 'board_skin')
   const [data, setData] = useState<{ items: Item[]; owned: Set<string>; unlockedAt: Map<string, string>; equipped: Equipped | null } | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -36,7 +39,8 @@ export default function LockerPage() {
   const visible = useMemo(() => (data?.items ?? []).filter((i) => i.category === tab).sort((a, b) => Number(b.is_default) - Number(a.is_default) || Number(data!.owned.has(b.id)) - Number(data!.owned.has(a.id))), [data, tab])
   if (!data) return error ? <div className="locker-v3"><Alert>{error}</Alert></div> : <Loader label="LOADING LOCKER…" />
   const equippedId = tab === 'board_skin' ? data.equipped?.board_skin_id : tab === 'title' ? data.equipped?.title_id : null
-  const current = visible.find((i) => i.id === selected) ?? visible.find((i) => i.id === equippedId) ?? visible[0]
+  // ?item=<slug> (from the Shop's Preview) selects that item until the player picks another.
+  const current = visible.find((i) => i.id === selected) ?? visible.find((i) => !!wanted && i.slug === wanted) ?? visible.find((i) => i.id === equippedId) ?? visible[0]
   const ownedCount = visible.filter((i) => data.owned.has(i.id)).length
   async function equip(item: Item) {
     setError(null); setBusy(true)

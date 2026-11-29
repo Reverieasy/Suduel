@@ -66,8 +66,15 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
             : won ? `You filled the grid first. ${rival} had ${left(other)} cell${left(other) === 1 ? '' : 's'} left. No attacks, just speed.` : `${rival} finished first. You had ${left(own)} cell${left(own) === 1 ? '' : 's'} left.`
   const how = outcome === 'solved' ? 'The first complete grid was verified by the server.' : outcome === 'timeout' ? 'The clock hit zero, so the server compared confirmed correct cells.' : conceded ? battle ? `You left during round ${match.round_number}. Forfeiting concedes the whole series.` : 'You left the race. Forfeiting concedes the match.' : outcome === 'forfeit' ? `Ended by forfeit. Forfeiting concedes the whole ${battle ? 'series' : 'match'}.` : `Ended after the ${DISCONNECT_GRACE_MS / 1000}-second reconnect grace period.`
 
-  const rivalAsked = other.rematch === 'requested' && own.rematch === 'none' && !rivalGone
-  const youAsked = own.rematch === 'requested' && other.rematch !== 'requested' && other.rematch !== 'accepted'
+  // Phase 4: requests expire 30s after they're sent (server-enforced). Older snapshots without the timestamp show no bar.
+  const REMATCH_WINDOW_MS = 30000
+  const requestedAt = (p: typeof own) => (p as typeof own & { rematch_requested_at?: string | null }).rematch_requested_at
+  const leftMs = (p: typeof own) => { const at = requestedAt(p); return at && now !== undefined ? Math.max(0, REMATCH_WINDOW_MS - (now - Date.parse(at))) : null }
+  const theirLeft = leftMs(other), myLeft = leftMs(own)
+  const rivalAsked = other.rematch === 'requested' && own.rematch === 'none' && !rivalGone && theirLeft !== 0
+  const youAskedRaw = own.rematch === 'requested' && other.rematch !== 'requested' && other.rematch !== 'accepted'
+  const requestExpired = youAskedRaw && myLeft === 0
+  const youAsked = youAskedRaw && !requestExpired
   const declined = other.rematch === 'declined' || own.rematch === 'declined'
   const settings = `${battle ? 'Battle' : 'Classic Race'} · ${match.difficulty.charAt(0).toUpperCase()}${match.difficulty.slice(1)} · ${battle ? 'best of 3' : '1 round'} · same rules`
   const askKey = `${match.id}:${rivalAsked ? 'in' : youAsked ? 'out' : ''}`
@@ -85,6 +92,7 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
       <h1 className="result-title"><span>{line1}</span> <span className="accent">{line2}</span></h1>
       <p className="result-sub">{sub}</p>
       <div className="result-actions">{primary}<Link to="/play" className="button button-outline">NEW MATCH</Link><Link to="/" className="button button-outline">MENU</Link></div>
+      {requestExpired && !rivalGone && <p className="result-status" role="status">Request expired. Ask again.</p>}
       {rivalGone && <p className="result-status" role="status">{rival} left the room.{other.rematch === 'requested' ? ' Their rematch request lapsed.' : ''}</p>}
       {declined && !canStart && !rivalGone && <p className="result-status" role="status">{other.rematch === 'declined' ? `${rival} passed on a rematch. You can ask again.` : 'Rematch off. You can ask again.'}</p>}
       {canStart && <p className="result-status" role="status">Both players agreed. Start a fresh puzzle.</p>}
@@ -101,13 +109,19 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
     <aside className={`result-callout tone-${conceded ? 'red' : draw ? 'cyan' : 'yellow'}`}><span className="callout-icon" aria-hidden="true">{draw ? '=' : '!'}</span><div><span className="mono-label">{draw ? 'RUN IT BACK?' : 'HOW IT ENDED'}</span><p>{draw ? `A drawn ${battle ? 'series' : 'race'} is rare. Ask ${rival} for a rematch while you are both here.` : how}</p></div></aside>
 
     {rivalAsked && dismissed !== askKey && <Modal title={battle ? 'ANOTHER SERIES?' : 'ONE MORE ROUND?'} tone="red" mobileSheet={false} onClose={() => setDismissed(askKey)}>
-      <div className="rematch-card"><Avatar name={rivalPlayer.username} url={rivalPlayer.avatar_url} tone="red" size={48} /><div><b>{rival} wants a rematch</b><small>{settings}</small></div></div>
+      <div className="rematch-card"><Avatar name={rivalPlayer.username} url={rivalPlayer.avatar_url} tone="red" size={48} /><div><b>{rival} wants a rematch</b><small>{settings}</small></div></div>{theirLeft !== null && <RematchTimer leftMs={theirLeft} tone="red" label={`EXPIRES IN ${Math.ceil(theirLeft / 1000)}s`} />}
       <div className="modal-actions"><button className="button button-gold" disabled={busy} onClick={() => void accept()}>ACCEPT</button><button className="button button-outline" disabled={busy} onClick={() => void request('rematch_decline', { match_id: match.id })}>DECLINE</button></div>
     </Modal>}
     {youAsked && dismissed !== askKey && <Modal title={battle ? 'ANOTHER SERIES?' : 'ONE MORE ROUND?'} tone="gold" mobileSheet={false} onClose={() => setDismissed(askKey)}>
       <div className="rematch-card"><Avatar name={me.username} url={me.avatar_url} size={48} /><div><b>Request sent to {rival}</b><small>{settings}</small></div></div>
-      <p className="rematch-wait" role="status">WAITING FOR {rival}…</p>
+      {myLeft !== null ? <RematchTimer leftMs={myLeft} tone="yellow" label={`WAITING FOR ${rival} · ${Math.ceil(myLeft / 1000)}s`} /> : <p className="rematch-wait" role="status">WAITING FOR {rival}…</p>}
       <div className="modal-actions"><button className="button button-outline" disabled={busy} onClick={() => void request('rematch_decline', { match_id: match.id })}>CANCEL REQUEST</button></div>
     </Modal>}
   </section>
+}
+
+/** 30-segment countdown (frames 64/65). Text is announced politely; the bar itself is decorative. */
+function RematchTimer({ leftMs, tone, label }: { leftMs: number; tone: 'red' | 'yellow'; label: string }) {
+  const on = Math.ceil(leftMs / 1000)
+  return <div className={`rematch-timer tone-${tone}`}><span className="rematch-bar" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} className={i < on ? 'on' : ''} />)}</span><small role="status" aria-live="off">{label}</small></div>
 }

@@ -89,7 +89,7 @@ for (const width of [390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 })
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
-    for (const path of ['/', '/play', '/practice', '/how-to-play', '/features', '/login', '/register', '/missing']) {
+    for (const path of ['/', '/play', '/practice', '/how-to-play', '/features', '/shop', '/login', '/register', '/missing']) {
       await page.goto(path)
       await expect(page.locator('h1')).toBeVisible()
       if (path === '/practice') await expect(page.getByRole('grid')).toBeVisible()

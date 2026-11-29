@@ -17,6 +17,7 @@ const ProfilePage = lazy(() => import('./features/profiles/ProfilePage'))
 const ProfileEditPage = lazy(() => import('./features/profiles/ProfileEditPage'))
 const MatchHistoryPage = lazy(() => import('./features/profiles/MatchHistoryPage'))
 const LockerPage = lazy(() => import('./features/phase4/LockerPage'))
+const ShopPage = lazy(() => import('./features/phase4/ShopPage'))
 const LeaderboardPage = lazy(() => import('./features/phase4/LeaderboardPage'))
 const CommunityPage = lazy(() => import('./features/phase4/CommunityPage'))
 const PublicProfilePage = lazy(() => import('./features/phase4/PublicProfilePage'))
@@ -31,6 +32,7 @@ export default function App() {
     <Route path="practice" element={<Suspense fallback={<Loader label="LOADING PRACTICE…" />}><Practice /></Suspense>} />
     <Route path="how-to-play" element={<HowToPlay />} />
     <Route path="features" element={<Features />} />
+    <Route path="shop" element={<Suspense fallback={<Loader label="LOADING SHOP…" />}><ShopPage /></Suspense>} />
     <Route path="login" element={<AuthPage />} />
     <Route path="register" element={<AuthPage mode="register" />} />
     <Route path="forgot-password" element={<AuthPage mode="forgot" />} />

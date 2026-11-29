@@ -116,7 +116,7 @@
   .stats-grid-v3 dt { font-size: 8px; letter-spacing: .06em; }
   .form-strip ol { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   .match-rows li { grid-template-columns: 4px 1fr auto 44px; gap: 10px; }
-  .match-rows li > .mono-label:nth-of-type(1) { display: none; }
+  .match-rows li > .row-mode { display: none; }
   .edit-panel { padding: 22px 18px; }
   .edit-fields { grid-template-columns: 1fr; }
   .history-head h1 { font-size: 38px; }
@@ -130,3 +130,11 @@
 
 /* Public last-10 (Phase 4) */
 .form-strip.last-ten ol { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+
+/* M/12 phone license: avatar, name, title, rank · rating. Rank block, skin and bio live on the wider layout. */
+.license-rankline { display: none; }
+@media (max-width: 600px) {
+  .license .license-rank, .license .license-skin, .license > footer, .license-id p { display: none; }
+  .license-id { padding-bottom: 20px; }
+  .license-rankline { display: block; margin-top: 10px; font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--tone); }
+}

@@ -98,6 +98,8 @@ export default function Practice() {
           <div className="stat"><span>MISTAKES</span><strong className={game.mistakes ? 'red' : ''}>{game.mistakes}</strong></div>
           <div className="stat"><span>HINTS USED</span><strong className={game.hints ? 'yellow' : ''}>{game.hints}</strong></div>
           <div className="stat"><span>CELLS LEFT</span><strong aria-label={`${total - solved} cells left of ${total}`}>{total - solved}</strong></div>
+          {/* M/04: phones show BEST in place of cells left (the best panel is hidden there). */}
+          <div className="stat stat-best"><span>BEST</span><strong className="green">{best === null ? '—' : formatTime(best)}</strong></div>
         </div>
         <div className="best-panel">
           <div><span className="mono-label green">PERSONAL BEST · {current.toUpperCase()}</span><strong>{best === null ? '—' : formatTime(best)}</strong><small>{best === null ? 'Set your first clean run' : 'Clean run, no hints'}</small></div>
@@ -113,13 +115,13 @@ export default function Practice() {
         <div className="number-pad practice-pad" aria-label="Number controls">{DIGITS.map((digit) => {
           const left = remaining(digit)
           return <button key={digit} className={left ? '' : 'is-done'} onClick={() => usePractice.getState().place(digit)} disabled={controlsOff} aria-label={`Enter ${digit}`}><span>{digit}</span><small>{left ? `${left} LEFT` : 'DONE'}</small></button>
-        })}</div>
+        })}<button type="button" className={`pad-pause${paused ? ' is-on' : ''}`} onClick={paused ? s.resume : s.pause} disabled={!ready || game.completed} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? 'RESUME' : 'PAUSE'}</button></div>
       </>}
 
       <div className="practice-actions">
         <button className="button button-outline" onClick={() => game && !game.completed ? setConfirm('new') : newGame()} disabled={s.loading}>NEW PUZZLE</button>
         <button className="button button-outline" onClick={() => setConfirm('restart')} disabled={!ready || game.completed}>RESTART</button>
-        <button className={`button ${paused ? 'button-gold' : 'button-outline'}`} onClick={paused ? s.resume : s.pause} disabled={!ready || game.completed} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? 'RESUME' : 'PAUSE'}</button>
+        <button className={`button practice-pause ${paused ? 'button-gold' : 'button-outline'}`} onClick={paused ? s.resume : s.pause} disabled={!ready || game.completed} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? 'RESUME' : 'PAUSE'}</button>
       </div>
       {s.storageWarning && <Alert tone="notice">Browser storage is unavailable. This session’s results will not persist.</Alert>}
     </section>

@@ -104,3 +104,25 @@ a.lb-row:hover { background: var(--panel2); }
 /* Only "Season" until all-time, friends and region data exist. */
 .hall-tabs { display: flex; gap: 6px; margin-top: 18px; }
 .hall-tabs span { padding: 9px 14px; background: var(--white); color: var(--bg); font: 700 11px var(--font-mono); letter-spacing: .12em; border-radius: 2px; }
+
+/* M/11 phone: podium as three bars (2 · 1 · 3), table next, then standing / climbers / cutoff. */
+@media (max-width: 700px) {
+  .podium { flex-direction: row; align-items: flex-end; gap: 6px; }
+  .podium li { flex: 1; min-width: 0; }
+  .podium li:nth-child(1) { order: 2 !important; } .podium li:nth-child(2) { order: 1 !important; } .podium li:nth-child(3) { order: 3 !important; }
+  .podium a, .podium-1 a, .podium-2 a, .podium-3 a { display: grid; grid-template-columns: 1fr; justify-items: center; align-content: end; gap: 4px; min-height: 0; padding: 12px 6px; border: 0; box-shadow: none; text-align: center; color: var(--bg); }
+  .podium-1 a { background: var(--yellow); min-height: 190px; }
+  .podium-2 a { background: var(--blue); min-height: 150px; }
+  .podium-3 a { background: var(--red); min-height: 130px; }
+  .podium .rank-emblem, .podium-handle, .podium .tag, .podium small, .podium-crown { display: none; }
+  .podium-name { display: grid; justify-items: center; gap: 4px; order: -1; }
+  .podium-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--bg); }
+  .podium-name .player-avatar { --avatar-size: 34px !important; width: 34px; height: 34px; font-size: 13px; box-shadow: none; border: 2px solid var(--bg); }
+  .podium-n { position: static; font-size: 48px; line-height: 1; color: var(--bg); -webkit-text-stroke: 0; opacity: 1; }
+  .podium strong { font-size: 14px; color: var(--bg); }
+  .hall-side { order: 2; }
+  .hall-body { gap: 20px; }
+  .climbers, .gm-cutoff, .standing { padding: 16px; }
+  .gm-cutoff strong { font-size: 24px; }
+}
+@media (max-width: 700px) { .podium li .podium-name b { font-size: 11px; } }

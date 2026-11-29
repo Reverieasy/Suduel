@@ -150,3 +150,22 @@
   .rankup-next svg { width: 130px; height: auto; }
   .rr-line b { font-size: 30px; }
 }
+
+/* M/08 phone result: kicker, title, rating, head-to-head, then actions. Menu lives in the top bar on phones. */
+@media (max-width: 739px) {
+  .results-v3 { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .results-v3 .result-history, .results-v3 .result-kicker { align-self: flex-start; }
+  .results-v3 .results-main { display: contents; }
+  .results-v3 .result-kicker { order: 1; }
+  .results-v3 .result-title { order: 2; }
+  .results-v3 .result-sub { order: 3; }
+  .results-v3 .result-rating { order: 4; }
+  .results-v3 .h2h { order: 5; }
+  .results-v3 .result-actions { order: 6; margin-top: 4px; }
+  .results-v3 .result-status { order: 7; }
+  .results-v3 .result-history { order: 8; }
+  .results-v3 .result-callout { order: 9; }
+  .results-v3 .result-actions { grid-template-columns: 1fr; }
+  .results-v3 .result-actions > a:last-child { display: none; }
+  .results-v3 .result-actions .button { min-height: 52px; }
+}

@@ -76,7 +76,7 @@ export function Lobby({ snapshot: s, userId, now, busy, command, start, leave }:
       </div>
       <p className="lobby-hint">{ranked ? 'Ranked matches start automatically when both players are ready.' : host ? 'Match starts when both players are ready.' : 'Once both players are ready, the host starts the match.'}</p>
       <div className="lobby-actions">
-        <button className="button button-outline" onClick={leave} disabled={busy}>LEAVE</button>
+        <button className="button button-outline" onClick={leave} disabled={busy}>LEAVE ROOM</button>
         {host && <button className="button button-gold" disabled={busy || !allReady} onClick={() => void start()}>{busy ? 'PLEASE WAIT…' : 'START MATCH'}</button>}
       </div>
     </footer>

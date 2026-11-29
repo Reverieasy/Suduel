@@ -21,7 +21,7 @@ export function PlayerLicense({ summary, tone = 'blue', footer, displayName, bio
   return <article className={`license tone-${tone}`} aria-label={`${name} player license`}>
     <header><span>SUDUEL · DUELIST LICENSE</span><span>S01</span></header>
     <div className="license-id"><Avatar name={profile.username} url={profile.avatar_url} tone={tone} size={100} />
-      <div><h2>{name.toUpperCase()}</h2>{equipped.titleName && <span className="tag tag-gold">{equipped.titleName.toUpperCase()}</span>}{about && <p>{about}</p>}</div></div>
+      <div><h2>{name.toUpperCase()}</h2>{equipped.titleName && <span className="tag tag-gold">{equipped.titleName.toUpperCase()}</span>}{about && <p>{about}</p>}<span className="license-rankline">{ranked ? `${rank!.label} · ${(rating?.rating ?? rank!.rating).toLocaleString('en-US')}` : placing ? `PLACEMENTS ${rank!.placements}/5` : 'UNRANKED'}</span></div></div>
     <div className="license-rank"><RankEmblem tier={rank?.tier ?? 'unranked'} division={rank?.division ?? null} size={64} showPlate={false} />
       <div><strong>{ranked ? rank!.label : 'UNRANKED'}</strong><span>{ranked ? `${rating?.ranked_matches ?? 0} RANKED SERIES · ${rank!.position ? `#${rank!.position} · ` : ''}${tone === 'red' ? 'PUBLIC PROFILE' : 'YOUR RANK'}` : placing ? `PLACEMENTS · ${rank!.placements}/5 SERIES` : 'PLAY RANKED TO EARN A TIER'}</span></div></div>
     <div className="license-skin"><BoardSkin skin={skin} className="license-board"><MiniBoard /></BoardSkin>
@@ -55,7 +55,7 @@ export function MatchRows({ history, limit = 3 }: { history: HistoryEntry[]; lim
   return <ul className="match-rows">{history.slice(0, limit).map((h) => <li key={h.id} className={`res-${h.result}`}>
     <i aria-hidden="true" /><strong>vs {h.opponent ? h.opponent.username.toUpperCase() : 'RIVAL'}</strong>
     <span className="sr-only">{h.result === 'W' ? 'Win' : h.result === 'L' ? 'Loss' : 'Draw'}.</span>
-    <span className="mono-label">{modeLabel(h)} · 9×9</span>
+    <span className="mono-label row-mode">{modeLabel(h)} · 9×9</span>
     <span className="mono-label">{h.rounds ? `${h.rounds[0]}–${h.rounds[1]}` : h.fillMs !== null ? formatTime(h.fillMs) : '—'}</span>
     <b className={h.delta === null ? '' : h.delta >= 0 ? 'up' : 'down'}>{h.delta === null ? '' : `${h.delta >= 0 ? '+' : '−'}${Math.abs(h.delta)}`}</b>
   </li>)}</ul>

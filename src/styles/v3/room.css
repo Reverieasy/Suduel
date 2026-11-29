@@ -80,3 +80,17 @@ button.ready-chip:hover:not(:disabled) { filter: brightness(1.1); }
   .state-actions .button { flex: 1 1 100%; }
 }
 body:has(.lobby-v3) .site-footer { padding-bottom: 150px; }
+
+/* M/07 phone lobby: compact player rows (avatar · name/status · ready chip), primary action on top. */
+@media (max-width: 739px) {
+  .lobby-v3 .invite-link { display: none; }
+  .lobby-slot { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; padding: 12px 14px; column-gap: 12px; row-gap: 2px; }
+  .lobby-slot .player-avatar, .lobby-slot .slot-empty { grid-row: 1 / span 2; --avatar-size: 56px !important; width: 56px; height: 56px; font-size: 20px; }
+  .lobby-slot h2 { grid-column: 2; justify-self: stretch; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+  .lobby-slot .mono-label { grid-column: 2; font-size: 9px; }
+  .lobby-slot .ready-chip { grid-column: 3; grid-row: 1 / span 2; width: auto; min-height: 44px; padding: 0 12px; font-size: 11px; }
+  .lobby-vs { font-size: 24px; }
+  .lobby-actions { flex-direction: column-reverse; gap: 8px; }
+  .lobby-actions .button { width: 100%; min-height: 52px; }
+  .lobby-hint { order: 3; font-size: 12px; }
+}

@@ -47,6 +47,8 @@ for(const mode of ['battle','classic'] as const)test(`${mode}: accidental home n
   const notice=page.getByRole('status',{name:'Return to your game'}), grid=page.getByRole('grid',{name:'Sudoku puzzle',exact:true})
   const entries=await grid.textContent()
   await expect(notice).toHaveCount(0)
+  // Phones (battle here) keep Home in the pad's tools sheet (M/05).
+  if(mode==='battle')await page.getByRole('button',{name:/^Tools:/}).click()
   await page.getByRole('link',{name:'SUDUEL home',exact:true}).first().click()
   await expect(notice).toContainText('YOU LEFT YOUR GAME')
   const back=page.getByRole('link',{name:'RETURN TO GAME'})

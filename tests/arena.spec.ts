@@ -18,7 +18,8 @@ async function roomFixture(page: Page) {
   return {
     mutate: (fn: (s: RoomSnapshot) => void) => { fn(state); state.cursor++ },
     respond: (fn: typeof response) => { response = fn },
-    resync: () => page.getByRole('button', { name: 'Resync boards' }).click(),
+    // On phones (M/05) Resync lives in the pad's tools sheet.
+    resync: async () => { if (!(await page.getByRole('button', { name: 'Resync boards' }).isVisible())) await page.getByRole('button', { name: /^Tools:/ }).click(); await page.getByRole('button', { name: 'Resync boards' }).click() },
   }
 }
 
@@ -38,9 +39,10 @@ for (const [width,height] of [[1920,1080],[1600,900],[1440,900],[1366,768],[768,
       expect(a!.width).toBeGreaterThanOrEqual(b!.width-1)
       expect(a!.width).toBeGreaterThan(width>=1300?300:230)
     } else {
-      await expect(rival).toBeHidden()
-      await page.getByRole('button',{name:/RIVAL GRID/}).click(); await expect(rival).toBeVisible(); await expect(own).toBeHidden()
-      await page.getByRole('button',{name:/YOUR GRID/}).click()
+      // M/05: no board switch; the rival board is a thumbnail in the strip above yours.
+      await expect(rival).toBeVisible(); await expect(page.getByRole('button',{name:/RIVAL GRID/})).toHaveCount(0)
+      const a=await own.boundingBox(), b=await rival.boundingBox()
+      expect(b!.y+b!.height).toBeLessThanOrEqual(a!.y); expect(b!.width).toBeLessThan(a!.width/3)
     }
     for(const skill of ['fog','freeze','scramble','shield']) {
       const box=await page.getByRole('button',{name:new RegExp(`^Cast ${skill}\\.`)}).boundingBox()

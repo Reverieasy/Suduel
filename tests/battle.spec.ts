@@ -169,6 +169,8 @@ test('Room confirmation submits the current match ID and renders the authoritati
   await page.goto('/tests/fixtures/room-harness.html?view=room-page')
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  // Phones keep match options in the pad's tools sheet (M/05).
+  await page.getByRole('button', { name: /^Tools:/ }).click()
   await page.getByRole('button', { name: 'Match menu', exact: true }).click()
   await page.getByRole('button', { name: 'SKILL GUIDE', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('ATTACK ARSENAL')
@@ -178,6 +180,7 @@ test('Room confirmation submits the current match ID and renders the authoritati
   await page.keyboard.press('9')
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true }).locator('.invalid')).toHaveCount(1)
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true }).locator('.invalid')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Tools:/ }).click()
   await page.getByRole('button', { name: 'Leave Battle series', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'FORFEIT SERIES', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'SERIES CONCEDED.' })).toBeVisible()

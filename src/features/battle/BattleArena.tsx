@@ -17,6 +17,8 @@ import { fogCells, validKeypad, NORMAL_KEYPAD, displayDigit, canonicalDigit, DIS
 import { audioManager } from '../audio/manager'
 import { RowCelebration } from './RowCelebration'
 import { FreezeAtmosphere } from './FreezeAtmosphere'
+import { PHONE, useMediaQuery } from '../../lib/useMediaQuery'
+import { ToolsKey, ToolsSheet } from './MobileTools'
 import '../../styles/v3/battle.css'
 
 interface Props { snapshot: RoomSnapshot; userId: string; now: number; busy: boolean; online: boolean; connection: string; command: (name: string, payload?: Record<string,string|number|boolean>) => Promise<void>; forfeit: () => void; menu: () => void; resync?: () => void; chat?: ReactNode }
@@ -26,7 +28,9 @@ export function BattleArena({ snapshot: s, userId, now, busy, online, connection
   const own = s.progress.find((p) => p.user_id === userId)!, other = s.progress.find((p) => p.user_id !== userId)!
   const state = battle.players.find((p) => p.user_id === userId)!, rivalState = battle.players.find((p) => p.user_id !== userId)!
   const [selected,setSelected] = useState(() => match.clues.indexOf(0)), [pencil,setPencil] = useState(false)
-  const [notes,setNotes] = useState<number[][]>(() => Array.from({length:81},() => [])), [rivalView,setRivalView] = useState(false)
+  const [notes,setNotes] = useState<number[][]>(() => Array.from({length:81},() => [])), [tools,setTools] = useState(false)
+  // Phones (M/05): rival strip above your board, 2-row pad with a tools key; no board switch.
+  const phone = useMediaQuery(PHONE)
   useEffect(() => { document.documentElement.dataset.battleArena='true'; return () => { delete document.documentElement.dataset.battleArena } }, [])
   const effects = useMemo(() => battle.effects.filter((e) => !e.consumed_at && Date.parse(e.expires_at)>now),[battle.effects,now])
   const localEffects = useMemo(() => effects.filter((e) => e.target_id===userId),[effects,userId])
@@ -65,7 +69,7 @@ export function BattleArena({ snapshot: s, userId, now, busy, online, connection
   // Digits left per displayed digit on your board (presentation only; follows Scramble's display mapping).
   const remaining = useMemo(() => { const left: Record<number, number> = {}; for (let d = 1; d <= 9; d++) left[d] = 9 - shownEntries.filter((n) => n === d).length; return left }, [shownEntries])
   const inputStatus = recovering ? 'RECOVERING · 0.5s' : frozen ? 'FROZEN' : scrambled ? 'BOARD DIGITS SHUFFLED' : Date.parse(state.freeze_immunity_until ?? '') > now ? 'FREEZE IMMUNITY' : '1–9 · N NOTES · DEL ERASE'
-  return <div className={`battle-arena-v3 bv3${rivalView ? ' viewing-rival' : ''}${rivalOffline ? ' rival-offline' : ''}`}>
+  return <div className={`battle-arena-v3 bv3${rivalOffline ? ' rival-offline' : ''}`}>
     <FreezeAtmosphere active={frozen}/>
     <header className="bv3-hud">
       <div className="hud-side hud-you">
@@ -79,19 +83,18 @@ export function BattleArena({ snapshot: s, userId, now, busy, online, connection
       </div>
     </header>
     {rivalOffline && <div className="bv3-alert" role="status"><b>{rival.username.toUpperCase()} DISCONNECTED</b><span>CLOCK STILL RUNNING · {graceLeft}s GRACE LEFT</span></div>}
-    <div className="battle-view-switch" role="group" aria-label="Choose board view"><button aria-pressed={!rivalView} onClick={() => setRivalView(false)}>YOUR GRID · {ownPercent}%</button><button aria-pressed={rivalView} onClick={() => setRivalView(true)}>RIVAL GRID · {rivalPercent}%</button></div>
     <div className="battle-board-arena"><AttackFlights matchId={match.id}/><PressureTransfers matchId={match.id} userId={userId}/>
       <section className="battle-board-panel local-battle-panel" aria-label="Your battle board">
         <div className="battle-grid-container"><div className="battle-grid-stack"><SudokuGrid clues={shownClues} values={shownEntries} notes={shownNotes} selected={selected} pencil={pencil} invalid={invalid} hiddenCells={hiddenCells} disabled={disabled} describedBy="battle-input-status" onSelect={select} onPlace={place} onToggleNotes={toggle}/><ScreenEffects effects={localEffects} now={now} matchId={match.id} playerId={userId}/><RowCelebration matchId={match.id} playerId={userId}/>{countdown>0&&<div className="race-countdown" role="status"><span className="mono-label yellow">ROUND {match.round_number} · GET READY</span><strong>{countdown}</strong><span className="countdown-names"><b className="blue">{me.username.toUpperCase()}</b> VS <b className="red">{rival.username.toUpperCase()}</b></span></div>}</div></div>
         <div className="board-label"><span className="mono-label blue">YOUR GRID</span><span id="battle-input-status" role="status">{inputStatus}</span></div>
       </section>
-      <section className="battle-center" aria-label="Energy and match feed">
+      <section className="battle-center" aria-label="Energy and match feed">{phone && <div className="strip-chat">{chat}</div>}
         <EnergyStack snapshot={s} userId={userId}/>
         <MistakePressure snapshot={s} playerId={userId} label="Your"/>
         <BattleFeed snapshot={s} userId={userId}/>
       </section>
       <section className="battle-board-panel rival-battle-panel" aria-label="Opponent battle board">
-        <div className="rival-head"><span className="mono-label red">THEIR GRID · LIVE</span><span className="rival-effects">{remoteEffects.map((e) => <EffectBadge key={e.id} skill={e.skill as Skill} label={`${e.skill} · ${Math.max(0,(Date.parse(e.expires_at)-now)/1000).toFixed(0)}s`}/>)}</span></div>
+        <div className="rival-head"><span className="mono-label red">THEIR GRID{phone ? '' : ' · LIVE'}</span>{phone && <span className="strip-sub">{rivalOffline ? 'OFFLINE' : 'LIVE'} · {rivalPercent}% FILLED</span>}<span className="rival-effects">{remoteEffects.map((e) => <EffectBadge key={e.id} skill={e.skill as Skill} label={`${e.skill} · ${Math.max(0,(Date.parse(e.expires_at)-now)/1000).toFixed(0)}s`}/>)}</span></div>
         <div className="battle-grid-container"><div className="battle-grid-stack"><OpponentBoard board={shownRival} changedCell={typeof latestMove?.payload.cell==='number'?latestMove.payload.cell:undefined}/><ScreenEffects effects={remoteEffects} now={now} matchId={match.id} playerId={rival.user_id} audible={false}/><RowCelebration matchId={match.id} playerId={rival.user_id} rival/></div></div>
         <div className="rival-status">
           <div><strong aria-label="Rival energy">{rivalState.energy} / {battle.series.rules.maxEnergy}</strong><span>ENERGY</span></div>
@@ -103,10 +106,11 @@ export function BattleArena({ snapshot: s, userId, now, busy, online, connection
       </section>
     </div>
     <footer className="bv3-dock">
-      <div className="input-dock"><span className="mono-label">INPUT · 1–9 KEYS</span><div className="input-row"><div className="battle-local-controls"><NumberPad digits={NORMAL_KEYPAD} disabled={disabled} place={place} remaining={remaining}/></div><span className="dock-sep" aria-hidden="true"/><div className="battle-utilities"><button disabled={disabled} onClick={() => place(0)}><Eraser size={18}/> ERASE</button><button disabled={disabled} aria-pressed={pencil} onClick={toggle} className={pencil ? 'is-on' : ''}><Pencil size={18}/> NOTES</button></div></div></div>
+      <div className="input-dock"><span className="mono-label">INPUT · 1–9 KEYS</span><div className="input-row"><div className="battle-local-controls"><NumberPad digits={NORMAL_KEYPAD} disabled={disabled} place={place} remaining={remaining}/>{phone && <ToolsKey pencil={pencil} onOpen={() => setTools(true)}/>}</div><span className="dock-sep" aria-hidden="true"/><div className="battle-utilities"><button disabled={disabled} onClick={() => place(0)}><Eraser size={18}/> ERASE</button><button disabled={disabled} aria-pressed={pencil} onClick={toggle} className={pencil ? 'is-on' : ''}><Pencil size={18}/> NOTES</button></div></div></div>
       <BattleHud snapshot={s} userId={userId} now={now} disabled={busy||!online||countdown>0||ended} cast={(skill) => void command('cast',{match_id:match.id,skill,battle_version:state.version})}/>
-      <div className="dock-utils"><span className={`battle-connection ${online?'green':'yellow'}`} role="status">{connection==='live'?'LIVE':online?'SYNCING':'OFFLINE'}</span>{chat}<Link to="/" className="square-button" aria-label="SUDUEL home"><Home size={16}/></Link>{resync&&<button className="square-button" onClick={resync} aria-label="Resync boards"><RefreshCw size={16}/></button>}<button className="square-button" onClick={menu} aria-label="Match menu"><Settings size={18}/></button><button className="square-button dock-leave" onClick={forfeit} disabled={busy} aria-label="Leave Battle series"><LogOut size={16}/></button></div>
+      {!phone && <div className="dock-utils"><span className={`battle-connection ${online?'green':'yellow'}`} role="status">{connection==='live'?'LIVE':online?'SYNCING':'OFFLINE'}</span>{!phone && chat}<Link to="/" className="square-button" aria-label="SUDUEL home"><Home size={16}/></Link>{resync&&<button className="square-button" onClick={resync} aria-label="Resync boards"><RefreshCw size={16}/></button>}<button className="square-button" onClick={menu} aria-label="Match menu"><Settings size={18}/></button><button className="square-button dock-leave" onClick={forfeit} disabled={busy} aria-label="Leave Battle series"><LogOut size={16}/></button></div>}
     </footer>
+    {phone && tools && <ToolsSheet onClose={() => setTools(false)} disabled={disabled} pencil={pencil} erase={() => place(0)} toggleNotes={toggle} menu={menu} resync={resync} forfeit={forfeit} forfeitLabel="Leave Battle series" busy={busy}/>}
     <div className="battle-notification-line"><BattleAnnouncements matchId={match.id}/><span className="compact-arena-notice">COMPACT VIEW · SCROLL THE BOARD PANEL IF NEEDED</span></div>
   </div>
 }

@@ -149,11 +149,11 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
     </aside>
     <aside className={`result-callout tone-${conceded ? 'red' : draw ? 'cyan' : 'yellow'}`}><span className="callout-icon" aria-hidden="true">{draw ? '=' : '!'}</span><div><span className="mono-label">{draw ? 'RUN IT BACK?' : 'HOW IT ENDED'}</span><p>{draw ? `A drawn ${battle ? 'series' : 'race'} is rare. Ask ${rival} for a rematch while you are both here.` : how}</p></div></aside>
 
-    {rivalAsked && dismissed !== askKey && <Modal title={battle ? 'ANOTHER SERIES?' : 'ONE MORE ROUND?'} tone="red" mobileSheet={false} onClose={() => setDismissed(askKey)}>
+    {rivalAsked && dismissed !== askKey && <Modal title={battle ? 'ANOTHER SERIES?' : 'ONE MORE ROUND?'} tone="red" onClose={() => setDismissed(askKey)}>
       <div className="rematch-card"><Avatar name={rivalPlayer.username} url={rivalPlayer.avatar_url} tone="red" size={48} /><div><b>{rival} wants a rematch</b><small>{settings}</small></div></div>{theirLeft !== null && <RematchTimer leftMs={theirLeft} tone="red" label={`EXPIRES IN ${Math.ceil(theirLeft / 1000)}s`} />}
       <div className="modal-actions"><button className="button button-gold" disabled={busy} onClick={() => void accept()}>ACCEPT</button><button className="button button-outline" disabled={busy} onClick={() => void request('rematch_decline', { match_id: match.id })}>DECLINE</button></div>
     </Modal>}
-    {youAsked && dismissed !== askKey && <Modal title={battle ? 'ANOTHER SERIES?' : 'ONE MORE ROUND?'} tone="gold" mobileSheet={false} onClose={() => setDismissed(askKey)}>
+    {youAsked && dismissed !== askKey && <Modal title={battle ? 'ANOTHER SERIES?' : 'ONE MORE ROUND?'} tone="gold" onClose={() => setDismissed(askKey)}>
       <div className="rematch-card"><Avatar name={me.username} url={me.avatar_url} size={48} /><div><b>Request sent to {rival}</b><small>{settings}</small></div></div>
       {myLeft !== null ? <RematchTimer leftMs={myLeft} tone="yellow" label={`WAITING FOR ${rival} · ${Math.ceil(myLeft / 1000)}s`} /> : <p className="rematch-wait" role="status">WAITING FOR {rival}…</p>}
       <div className="modal-actions"><button className="button button-outline" disabled={busy} onClick={() => void request('rematch_decline', { match_id: match.id })}>CANCEL REQUEST</button></div>

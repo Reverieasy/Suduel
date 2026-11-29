@@ -18,7 +18,7 @@ import { audioManager } from '../audio/manager'
 import { RowCelebration } from './RowCelebration'
 import { FreezeAtmosphere } from './FreezeAtmosphere'
 import { PHONE, useMediaQuery } from '../../lib/useMediaQuery'
-import { ToolsKey, ToolsSheet } from './MobileTools'
+import { PadExtras, ToolsSheet } from './MobileTools'
 import '../../styles/v3/battle.css'
 
 interface Props { snapshot: RoomSnapshot; userId: string; now: number; busy: boolean; online: boolean; connection: string; command: (name: string, payload?: Record<string,string|number|boolean>) => Promise<void>; forfeit: () => void; menu: () => void; resync?: () => void; chat?: ReactNode }
@@ -106,11 +106,11 @@ export function BattleArena({ snapshot: s, userId, now, busy, online, connection
       </section>
     </div>
     <footer className="bv3-dock">
-      <div className="input-dock"><span className="mono-label">INPUT · 1–9 KEYS</span><div className="input-row"><div className="battle-local-controls"><NumberPad digits={NORMAL_KEYPAD} disabled={disabled} place={place} remaining={remaining}/>{phone && <ToolsKey pencil={pencil} onOpen={() => setTools(true)}/>}</div><span className="dock-sep" aria-hidden="true"/><div className="battle-utilities"><button disabled={disabled} onClick={() => place(0)}><Eraser size={18}/> ERASE</button><button disabled={disabled} aria-pressed={pencil} onClick={toggle} className={pencil ? 'is-on' : ''}><Pencil size={18}/> NOTES</button></div></div></div>
+      <div className="input-dock"><span className="mono-label">INPUT · 1–9 KEYS</span><div className="input-row"><div className="battle-local-controls"><NumberPad digits={NORMAL_KEYPAD} disabled={disabled} place={place} remaining={remaining}/>{phone && <PadExtras disabled={disabled} pencil={pencil} erase={() => place(0)} toggleNotes={toggle} openTools={() => setTools(true)}/>}</div><span className="dock-sep" aria-hidden="true"/><div className="battle-utilities"><button disabled={disabled} onClick={() => place(0)}><Eraser size={18}/> ERASE</button><button disabled={disabled} aria-pressed={pencil} onClick={toggle} className={pencil ? 'is-on' : ''}><Pencil size={18}/> NOTES</button></div></div></div>
       <BattleHud snapshot={s} userId={userId} now={now} disabled={busy||!online||countdown>0||ended} cast={(skill) => void command('cast',{match_id:match.id,skill,battle_version:state.version})}/>
       {!phone && <div className="dock-utils"><span className={`battle-connection ${online?'green':'yellow'}`} role="status">{connection==='live'?'LIVE':online?'SYNCING':'OFFLINE'}</span>{!phone && chat}<Link to="/" className="square-button" aria-label="SUDUEL home"><Home size={16}/></Link>{resync&&<button className="square-button" onClick={resync} aria-label="Resync boards"><RefreshCw size={16}/></button>}<button className="square-button" onClick={menu} aria-label="Match menu"><Settings size={18}/></button><button className="square-button dock-leave" onClick={forfeit} disabled={busy} aria-label="Leave Battle series"><LogOut size={16}/></button></div>}
     </footer>
-    {phone && tools && <ToolsSheet onClose={() => setTools(false)} disabled={disabled} pencil={pencil} erase={() => place(0)} toggleNotes={toggle} menu={menu} resync={resync} forfeit={forfeit} forfeitLabel="Leave Battle series" busy={busy}/>}
+    {phone && tools && <ToolsSheet onClose={() => setTools(false)} menu={menu} resync={resync} forfeit={forfeit} forfeitLabel="Leave Battle series" busy={busy}/>}
     <div className="battle-notification-line"><BattleAnnouncements matchId={match.id}/><span className="compact-arena-notice">COMPACT VIEW · SCROLL THE BOARD PANEL IF NEEDED</span></div>
   </div>
 }

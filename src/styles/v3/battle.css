@@ -302,12 +302,20 @@
   .bv3 .input-dock { grid-column: 1; }
   .bv3 .input-row { display: block; }
   .bv3 .dock-sep, .bv3 .battle-utilities { display: none; }
-  .bv3 .battle-local-controls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  /* 6-column pad: 1–5 NOTES / 6–9 ERASE ≡. Placed by position (order), so a scrambled keypad still fits. */
+  .bv3 .battle-local-controls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
   .bv3 .battle-local-controls .number-pad { display: contents; }
-  .bv3 .battle-local-controls .number-pad button, .bv3 .pad-tools { min-height: 44px; height: 46px; margin: 0; padding: 2px 0; font-size: 20px; box-shadow: none; }
+  .bv3 .battle-local-controls .number-pad button:nth-child(-n+5) { order: 1; }
+  .bv3 .battle-local-controls .number-pad button:nth-child(n+6) { order: 3; }
+  .bv3 .pad-notes { order: 2; } .bv3 .pad-erase { order: 4; } .bv3 .pad-tools { order: 5; }
+  .bv3 .battle-local-controls .number-pad button, .bv3 .pad-key { min-height: 44px; height: 48px; margin: 0; padding: 2px 0; font-size: 20px; box-shadow: none; }
+  .bv3 .pad-key { display: grid; place-items: center; align-content: center; gap: 2px; background: var(--panel2); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); cursor: pointer; }
+  .bv3 .pad-key span { font: 700 8px var(--font-mono); letter-spacing: .06em; }
+  .bv3 .pad-tools span { font: 700 22px var(--font-game); }
+  .bv3 .pad-key.is-on { border-color: var(--yellow); color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, var(--panel2)); }
+  .bv3 .pad-key:disabled { opacity: .45; cursor: not-allowed; }
+  .bv3 .pad-key:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   .bv3 .number-pad button[data-left]::after { margin-top: 1px; font-size: 7px; }
-  .bv3 .pad-tools { display: grid; place-items: center; background: var(--panel2); border: 2px solid var(--edge); color: var(--white); font: 700 22px var(--font-game); cursor: pointer; }
-  .bv3 .pad-tools.is-on { border-color: var(--yellow); color: var(--yellow); }
   .bv3 .attacks-dock.battle-toolbar { grid-column: 1; }
   .attack-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .bv3 .attack-card.skill-button { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 4px; box-shadow: none; }

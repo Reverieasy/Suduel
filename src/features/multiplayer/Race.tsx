@@ -12,7 +12,7 @@ import { DISCONNECT_GRACE_MS, unitCells, validKeypad } from '../battle/rules'
 import { useFeedback } from '../battle/feedback'
 import { audioManager } from '../audio/manager'
 import { PHONE, useMediaQuery } from '../../lib/useMediaQuery'
-import { ToolsKey, ToolsSheet } from '../battle/MobileTools'
+import { PadExtras, ToolsSheet } from '../battle/MobileTools'
 import '../../styles/v3/battle.css'
 
 interface Props { snapshot: RoomSnapshot; userId: string; now: number; busy: boolean; online: boolean; connection?: string; command: (name: string, payload?: Record<string, string | number | boolean>) => Promise<void>; forfeit: () => void; resync?: () => void; chat?: ReactNode }
@@ -106,12 +106,12 @@ export function Race({ snapshot: s, userId, now, busy, online, connection = 'liv
       </section>
     </div>
     <footer className="bv3-dock">
-      <div className="input-dock"><span className="mono-label">INPUT · 1–9 KEYS</span><div className="input-row"><div className="battle-local-controls"><NumberPad digits={validKeypad(scramble?.keypad)} disabled={disabled} place={place} remaining={left} />{phone && <ToolsKey pencil={pencil} onOpen={() => setTools(true)} />}</div><span className="dock-sep" aria-hidden="true" /><div className="battle-utilities"><button disabled={disabled} onClick={() => place(0)}><Eraser size={18} /> ERASE</button><button disabled={disabled} aria-pressed={pencil} onClick={toggleNotes} className={pencil ? 'is-on' : ''}><Pencil size={18} /> NOTES</button></div></div></div>
+      <div className="input-dock"><span className="mono-label">INPUT · 1–9 KEYS</span><div className="input-row"><div className="battle-local-controls"><NumberPad digits={validKeypad(scramble?.keypad)} disabled={disabled} place={place} remaining={left} />{phone && <PadExtras disabled={disabled} pencil={pencil} erase={() => place(0)} toggleNotes={toggleNotes} openTools={() => setTools(true)} />}</div><span className="dock-sep" aria-hidden="true" /><div className="battle-utilities"><button disabled={disabled} onClick={() => place(0)}><Eraser size={18} /> ERASE</button><button disabled={disabled} aria-pressed={pencil} onClick={toggleNotes} className={pencil ? 'is-on' : ''}><Pencil size={18} /> NOTES</button></div></div></div>
       {s.battle ? <BattleHud snapshot={s} userId={userId} now={now} disabled={busy || !online || countdown > 0 || remainingMs <= 0} cast={(skill) => void command('cast', { match_id: match.id, skill, battle_version: s.battle!.players.find((p) => p.user_id === userId)!.version })} />
         : <aside className="race-rules-card"><span className="mono-label blue">CLASSIC RACE</span><b>Same grid rules, one round.</b><p>No attacks or energy. A wrong number is rejected and adds a mistake. First to fill the grid wins.</p></aside>}
       {!phone && <div className="dock-utils"><span className={`battle-connection ${online ? 'green' : 'yellow'}`} role="status">{connection === 'live' ? 'LIVE' : online ? 'SYNCING' : 'OFFLINE'}</span>{chat}<Link to="/" className="square-button" aria-label="SUDUEL home"><Home size={16} /></Link>{resync && <button className="square-button" onClick={resync} aria-label="Resync boards"><RefreshCw size={16} /></button>}<button className="square-button dock-leave" onClick={forfeit} disabled={busy} aria-label="FORFEIT MATCH"><LogOut size={16} /></button></div>}
     </footer>
-    {phone && tools && <ToolsSheet onClose={() => setTools(false)} disabled={disabled} pencil={pencil} erase={() => place(0)} toggleNotes={toggleNotes} resync={resync} forfeit={forfeit} forfeitLabel="FORFEIT MATCH" busy={busy} />}
+    {phone && tools && <ToolsSheet onClose={() => setTools(false)} resync={resync} forfeit={forfeit} forfeitLabel="FORFEIT MATCH" busy={busy} />}
     <div className="battle-notification-line"><BattleAnnouncements matchId={match.id} battle={!!s.battle} /></div>
   </div>
 }

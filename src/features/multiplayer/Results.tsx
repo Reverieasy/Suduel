@@ -6,6 +6,9 @@ import { Modal } from '../../components/Modal'
 import { formatTime } from '../sudoku/game'
 import { type RoomSnapshot } from './types'
 import { DISCONNECT_GRACE_MS } from '../battle/rules'
+import { RankEmblem } from '../../components/ui/RankEmblem'
+import { rankScore } from '../ranked/ranks'
+import { loadRatingChange, loadSeriesStats, type RatingChange, type SeriesStats } from './resultsData'
 import '../../styles/v3/results.css'
 
 interface Props { snapshot: RoomSnapshot; userId: string; now?: number; busy: boolean; command: (name: string, payload?: Record<string, string | number | boolean>) => Promise<void>; start: () => Promise<void> }
@@ -24,6 +27,31 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
   // The rival stops polling (and refreshing last_seen) once they leave the results page.
   const rivalGone = now !== undefined && now - Date.parse(rivalPlayer.last_seen) > 15000
   const [dismissed, setDismissed] = useState<string | null>(null)
+  const seriesId = s.battle?.series.id
+  const [series, setSeries] = useState<{ id: string; stats: Map<string, SeriesStats> } | null>(null)
+  const [change, setChange] = useState<{ id: string; value: RatingChange } | null>(null)
+  const [rankUpSeen, setRankUpSeen] = useState(false)
+  // Phase 4: stats summed over every round of the series (falls back to the final round if unavailable).
+  useEffect(() => {
+    if (!seriesId) return
+    let active = true
+    void loadSeriesStats(seriesId).then((stats) => { if (active && stats.size) setSeries({ id: seriesId, stats }) }).catch(() => undefined)
+    return () => { active = false }
+  }, [seriesId])
+  // Ranked only: rating before → after from rating_history. The row is written when the series closes; retry briefly.
+  useEffect(() => {
+    if (!s.room.ranked || !seriesId) return
+    let active = true, tries = 0, timer = 0
+    const attempt = () => { void loadRatingChange(userId, seriesId).then((value) => {
+      if (!active) return
+      if (value) setChange({ id: seriesId, value }); else if (++tries < 4) timer = window.setTimeout(attempt, 1500)
+    }).catch(() => undefined) }
+    attempt()
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [s.room.ranked, seriesId, userId])
+  const summed = series && series.id === seriesId ? series.stats : null
+  const rating = change && change.id === seriesId ? change.value : null
+  const promoted = !!rating && !!rating.previous && !!rating.now && !rating.now.placing && rankScore(rating.rank) > rankScore(rating.previous)
   useEffect(() => {
     audioManager.play('round_end', `round-end:${match.id}`)
     audioManager.play(draw ? 'draw' : won ? 'victory' : 'defeat', `result:${s.battle?.series.id ?? match.id}`)
@@ -39,7 +67,16 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
   const bp = (id: string) => s.battle?.players.find((p) => p.user_id === id)
   const myTime = elapsed(own), rivalTime = elapsed(other)
   const played = Math.max(0, Math.min(Date.parse(own.completed_at ?? match.completed_at ?? match.ends_at), Date.parse(match.ends_at)) - Date.parse(match.started_at))
-  const rows: Row[] = [
+  const sm = summed?.get(userId), st = summed?.get(rivalPlayer.user_id)
+  const rows: Row[] = sm && st ? [
+    { label: 'TIME TO FILL · ALL ROUNDS', mine: sm.time_to_fill_ms, theirs: st.time_to_fill_ms, show: (n) => n ? formatTime(n) : '—' },
+    { label: 'ROUNDS FILLED', mine: sm.rounds_filled, theirs: st.rounds_filled, show: (n) => `${n}/${sm.rounds_played}` },
+    { label: 'CORRECT CELLS', mine: sm.cells_filled, theirs: st.cells_filled },
+    { label: 'MISTAKES', mine: sm.mistakes, theirs: st.mistakes },
+    { label: 'ATTACKS SENT', mine: sm.attacks_sent, theirs: st.attacks_sent },
+    { label: 'ATTACKS BLOCKED', mine: sm.attacks_blocked, theirs: st.attacks_blocked },
+    { label: 'ENERGY EARNED', mine: sm.energy_earned, theirs: st.energy_earned },
+  ] : [
     { label: 'TIME TO FILL', mine: myTime ?? 0, theirs: rivalTime ?? 0, show: (n) => n ? formatTime(n) : '—' },
     { label: 'CELLS FILLED', mine: clueCount + own.correct_cells, theirs: clueCount + other.correct_cells, show: (n) => `${n}/81` },
     { label: 'MISTAKES', mine: own.mistakes, theirs: other.mistakes },
@@ -68,7 +105,7 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
 
   // Phase 4: requests expire 30s after they're sent (server-enforced). Older snapshots without the timestamp show no bar.
   const REMATCH_WINDOW_MS = 30000
-  const requestedAt = (p: typeof own) => (p as typeof own & { rematch_requested_at?: string | null }).rematch_requested_at
+  const requestedAt = (p: typeof own) => p.rematch_requested_at
   const leftMs = (p: typeof own) => { const at = requestedAt(p); return at && now !== undefined ? Math.max(0, REMATCH_WINDOW_MS - (now - Date.parse(at))) : null }
   const theirLeft = leftMs(other), myLeft = leftMs(own)
   const rivalAsked = other.rematch === 'requested' && own.rematch === 'none' && !rivalGone && theirLeft !== 0
@@ -85,12 +122,16 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
       : youAsked ? <button className="button button-gold" disabled>REQUEST SENT</button>
         : <button className={`button ${won || draw ? 'button-gold' : 'button-red'}`} disabled={busy} onClick={() => void request('rematch_request', { match_id: match.id })}>{won || draw ? 'REMATCH' : 'RUN IT BACK'}</button>
 
+  // V3 / 91: a promotion takes over the results until the player moves on.
+  if (promoted && !rankUpSeen) return <RankUp change={rating!} score={`${mine}–${theirs}`} onDone={() => setRankUpSeen(true)} />
+
   return <section className={`results-v3 tone-${tone}`}>
     <div className="results-main">
       <span className="result-ghost" aria-hidden="true">{ghost}</span>
       <span className="mono-label result-kicker result-score">{kicker}</span>
       <h1 className="result-title"><span>{line1}</span> <span className="accent">{line2}</span></h1>
       <p className="result-sub">{sub}</p>
+      {rating && <div className="result-rating"><span className="mono-label">RATING{rating.now?.placing ? ` · PLACEMENT ${rating.now.placements}/5` : ''}</span><span className="rr-line"><s>{rating.before.toLocaleString('en-US')}</s><span aria-hidden="true">→</span><b>{rating.after.toLocaleString('en-US')}</b><span className={`rr-delta ${rating.delta > 0 ? 'up' : rating.delta < 0 ? 'down' : 'flat'}`}>{rating.delta > 0 ? '+' : rating.delta < 0 ? '−' : '±'}{Math.abs(rating.delta)}</span></span></div>}
       <div className="result-actions">{primary}<Link to="/play" className="button button-outline">NEW MATCH</Link><Link to="/" className="button button-outline">MENU</Link></div>
       {requestExpired && !rivalGone && <p className="result-status" role="status">Request expired. Ask again.</p>}
       {rivalGone && <p className="result-status" role="status">{rival} left the room.{other.rematch === 'requested' ? ' Their rematch request lapsed.' : ''}</p>}
@@ -104,7 +145,7 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
         <dd className="mine">{fmt(r.mine)}</dd><dt>{r.label}</dt><dd className="theirs">{fmt(r.theirs)}</dd>
         <dd className="h2h-bars" aria-hidden="true"><i className="blue" style={{ width: `${r.mine / max * 50}%` }} /><i className="red" style={{ width: `${r.theirs / max * 50}%` }} /></dd>
       </div> })}</dl>
-      {battle && <p className="h2h-note">BATTLE STATS · FINAL ROUND ONLY</p>}
+      {battle && <p className="h2h-note">{sm && st ? `BATTLE STATS · ALL ${sm.rounds_played} ROUNDS` : 'BATTLE STATS · FINAL ROUND ONLY'}</p>}
     </aside>
     <aside className={`result-callout tone-${conceded ? 'red' : draw ? 'cyan' : 'yellow'}`}><span className="callout-icon" aria-hidden="true">{draw ? '=' : '!'}</span><div><span className="mono-label">{draw ? 'RUN IT BACK?' : 'HOW IT ENDED'}</span><p>{draw ? `A drawn ${battle ? 'series' : 'race'} is rare. Ask ${rival} for a rematch while you are both here.` : how}</p></div></aside>
 
@@ -124,4 +165,21 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
 function RematchTimer({ leftMs, tone, label }: { leftMs: number; tone: 'red' | 'yellow'; label: string }) {
   const on = Math.ceil(leftMs / 1000)
   return <div className={`rematch-timer tone-${tone}`}><span className="rematch-bar" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} className={i < on ? 'on' : ''} />)}</span><small role="status" aria-live="off">{label}</small></div>
+}
+
+function RankUp({ change, score, onDone }: { change: RatingChange; score: string; onDone: () => void }) {
+  const prev = change.previous!
+  return <section className="rankup-v3" aria-labelledby="rankup-title">
+    <span className="mono-label blue">PROMOTED · SERIES WON {score}</span>
+    <h1 id="rankup-title">RANK UP!</h1>
+    <div className="rankup-emblems">
+      <div className="rankup-prev"><RankEmblem tier={prev.tier} division={prev.division} size={110} /></div>
+      <span className="rankup-steps" aria-hidden="true"><i /><i /><i /></span>
+      <div className="rankup-next"><RankEmblem tier={change.rank.tier} division={change.rank.division} size={180} /></div>
+    </div>
+    <p className="sr-only">From {prev.label} to {change.rank.label}.</p>
+    <div className="rr-line big"><span>{change.before.toLocaleString('en-US')}</span><span aria-hidden="true">→</span><b>{change.after.toLocaleString('en-US')}</b><span className="rr-delta up">+{change.delta}</span></div>
+    {change.now && change.now.shield > 0 && <p className="shield-chip"><i aria-hidden="true" /><i aria-hidden="true" />DEMOTION SHIELD ON · YOUR NEXT {change.now.shield} {change.now.shield === 1 ? 'LOSS' : 'LOSSES'} WON’T DROP YOU</p>}
+    <div className="rankup-actions"><Link to="/ranked" className="button button-gold">QUEUE AGAIN</Link><Link to="/ranked/tiers" className="button button-outline">VIEW TIERS</Link><button className="button button-outline" onClick={onDone}>SEE MATCH RESULTS</button></div>
+  </section>
 }

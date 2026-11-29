@@ -3,7 +3,7 @@ import { requireBackend } from '../../lib/supabase'
 
 const client = () => requireBackend() as unknown as SupabaseClient
 export type AccountSummary = { username: string; display_name: string; avatar_url: string | null }
-export type LeaderboardEntry = { user_id: string; rating: number; rank_tier: string; ranked_matches: number; profiles: AccountSummary | null }
+export type LeaderboardEntry = { user_id: string; rating: number; rank_tier: string; ranked_matches: number; placement_games: number; shield_losses: number; profiles: AccountSummary | null }
 
 export async function loadLocker(userId: string) {
   const db = client()
@@ -22,8 +22,10 @@ export async function equipCosmetic(itemId: string) {
   if (error) throw new Error(error.message)
 }
 
+/** Top 100 placed players (5+ placement series), excluding accounts hidden from public lists. */
 export async function loadLeaderboard() {
-  const { data, error } = await client().from('player_ratings').select('user_id,rating,rank_tier,ranked_matches,current_streak,best_streak,profiles!inner(username,display_name,avatar_url)').order('rating', { ascending: false }).range(0, 99).overrideTypes<LeaderboardEntry[], {merge:false}>()
+  const { data, error } = await client().from('player_ratings').select('user_id,rating,rank_tier,ranked_matches,placement_games,shield_losses,current_streak,best_streak,profiles!inner(username,display_name,avatar_url,hidden_from_public)')
+    .gte('placement_games', 5).eq('profiles.hidden_from_public', false).order('rating', { ascending: false }).range(0, 99).overrideTypes<LeaderboardEntry[], {merge:false}>()
   if (error) throw new Error('The leaderboard could not be loaded.')
   return data ?? []
 }
@@ -72,14 +74,30 @@ export async function loadLeaderboardExtras(userIds: string[]): Promise<Leaderbo
   return { stats, titles }
 }
 
-/** 1-based rank among ranked players (ranked_matches > 0), or null if the player is unranked or the count fails. */
-export async function loadMyRank(userId: string): Promise<{ rank: number; rating: number; tier: string } | null> {
+/** Your ladder position among placed, visible players, or null while you're placing (or if the count fails). */
+export async function loadMyRank(userId: string): Promise<{ rank: number; row: { rating: number; rank_tier: string; placement_games: number; shield_losses: number } } | null> {
   const db = client()
-  const mine = await db.from('player_ratings').select('rating,rank_tier,ranked_matches').eq('user_id', userId).maybeSingle()
-  const row = mine.data as { rating: number; rank_tier: string; ranked_matches: number } | null
-  if (!row || !row.ranked_matches) return null
-  const { count, error } = await db.from('player_ratings').select('user_id', { count: 'exact', head: true }).gt('ranked_matches', 0).gt('rating', row.rating)
-  return error || count === null ? null : { rank: count + 1, rating: row.rating, tier: row.rank_tier }
+  const mine = await db.from('player_ratings').select('rating,rank_tier,placement_games,shield_losses').eq('user_id', userId).maybeSingle()
+  const row = mine.data as { rating: number; rank_tier: string; placement_games: number; shield_losses: number } | null
+  if (!row || row.placement_games < 5) return null
+  const { count, error } = await db.from('player_ratings').select('user_id,profiles!inner(hidden_from_public)', { count: 'exact', head: true })
+    .gte('placement_games', 5).eq('profiles.hidden_from_public', false).gt('rating', row.rating)
+  return error || count === null ? null : { rank: count + 1, row }
+}
+
+/** Ladder movement over p_days (top 100 placed, visible players): position now vs then. */
+export async function loadMovement(days: number) {
+  const { data, error } = await client().rpc('leaderboard_movement', { p_days: days })
+  if (error) throw new Error('Rank movement is unavailable.')
+  return new Map(((data ?? []) as { user_id: string; position_now: number; position_then: number }[]).map((r) => [r.user_id, { now: r.position_now, then: r.position_then }]))
+}
+
+export type FormResult = 'W' | 'L' | 'D'
+/** Public last-N results (W/L/D + date only), newest first. */
+export async function loadRecentResults(username: string, limit = 10): Promise<{ result: FormResult; played_at: string }[]> {
+  const { data, error } = await client().rpc('player_recent_results', { p_username: username, p_limit: limit })
+  if (error) throw new Error('Recent results are unavailable.')
+  return (data ?? []) as { result: FormResult; played_at: string }[]
 }
 
 /** Shop catalog. Guests read it through the cosmetics_guest_read policy (Phase 4); owned items only when signed in. */

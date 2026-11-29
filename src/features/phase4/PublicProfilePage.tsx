@@ -6,6 +6,7 @@ import { Loader } from '../../components/ui/Loader'
 import { loadHistory, loadProfileByUsername, loadSummary, type HistoryEntry, type Summary } from '../profiles/data'
 import { MatchRows, PlayerLicense, StatsGrid } from '../profiles/License'
 import { statCells } from '../profiles/stats'
+import { loadRecentResults, type FormResult } from './api'
 
 const ago = (iso: string) => {
   const mins = Math.round((Date.now() - Date.parse(iso)) / 60000)
@@ -18,6 +19,15 @@ export default function PublicProfilePage() {
   const me = useAuth((s) => s.session?.user.id)
   const [state, setState] = useState<{ username: string; summary: Summary | null; h2h: HistoryEntry[]; error: string | null } | null>(null)
   const current = state?.username === username ? state : null
+  const [form, setForm] = useState<{ username: string; results: { result: FormResult; played_at: string }[] } | null>(null)
+  // Public last-10 (W/L/D + date only). Hidden accounts keep theirs on the profile, by design.
+  useEffect(() => {
+    if (!username) return
+    let active = true
+    void loadRecentResults(username, 10).then((results) => { if (active) setForm({ username, results }) }).catch(() => undefined)
+    return () => { active = false }
+  }, [username])
+  const recent = form && form.username === username ? form.results : null
   useEffect(() => {
     if (!username) return
     let active = true
@@ -46,6 +56,7 @@ export default function PublicProfilePage() {
       <h1 className="sr-only">{summary.profile.display_name}</h1>
       <p className="profile-handle sr-only">@{summary.profile.username}</p>
       <StatsGrid title={`${name} · STATS`} cells={statCells(summary, null, false)} />
+      {recent && recent.length > 0 && <section className="form-strip last-ten" aria-label={`Last ${recent.length} results`}><header><h2>LAST {recent.length}</h2><span className="mono-label">{recent.filter((r) => r.result === 'W').length} W · {recent.filter((r) => r.result === 'L').length} L · NEWEST FIRST</span></header><ol>{recent.map((r, i) => <li key={i} className={`res-${r.result}`} title={new Date(r.played_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}>{r.result}</li>)}</ol></section>}
       {h2h.length > 0 && <section className="h2h-rows"><header className="form-strip"><header><h2>YOUR MATCHES VS {name}</h2><span className="mono-label">{wins} W · {losses} L</span></header></header><MatchRows history={h2h} limit={5} /></section>}
     </div>
   </div>

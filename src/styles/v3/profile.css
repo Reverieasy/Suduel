@@ -127,3 +127,6 @@
   .res-block { min-height: 56px; }
 }
 .edit-fields .field { align-content: start; }
+
+/* Public last-10 (Phase 4) */
+.form-strip.last-ten ol { grid-template-columns: repeat(10, minmax(0, 1fr)); }

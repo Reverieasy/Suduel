@@ -53,7 +53,7 @@ export function Shell() {
   useEffect(() => { document.body.classList.toggle('menu-open', menu); return () => document.body.classList.remove('menu-open') }, [menu])
 
   const username = profile?.username ?? 'Player'
-  const ratingLine = rating ? `${rating.rating.toLocaleString('en-US')} · ${rating.rank_tier.toUpperCase()}` : null
+  const ratingLine = rating ? `${rating.rating.toLocaleString('en-US')} · ${rating.rank.label}` : null
   const links = session ? signedInLinks : guestLinks
   const mobileLinks = session ? mobileSignedIn : mobileGuest
   const closeMenu = () => setMenu(false)
@@ -65,7 +65,7 @@ export function Shell() {
       <nav className="desktop-nav" aria-label="Main navigation">{links.map((link) => <NavLink key={link.to} to={link.to}>{link.label}</NavLink>)}</nav>
       <div className="header-actions">
         {loading ? <span role="status" className="eyebrow">CONNECTING…</span> : session ? <>
-          {rating && <Link to="/ranked" className="topbar-rating" aria-label={`Rating ${rating.rating}, ${rating.rank_tier}`}><strong>{rating.rating.toLocaleString('en-US')}</strong><span className={tierTone(rating.rank_tier)}>{rating.rank_tier.toUpperCase()}</span></Link>}
+          {rating && <Link to="/ranked/tiers" className="topbar-rating" aria-label={`Rating ${rating.rating}, ${rating.rank.label}`}><strong>{rating.rating.toLocaleString('en-US')}</strong><span className={tierTone(rating.rank.tier)}>{rating.rank.placing ? `PLACEMENTS ${rating.rank.placements}/5` : rating.rank.label}</span></Link>}
           <button className="square-button" aria-label="Sound and accessibility settings" onClick={() => setSoundSettings(true)}><Volume2 size={20} /></button>
           <div className="account-menu" ref={accountRef} onKeyDown={(e) => { if (e.key === 'Escape') setAccount(false) }}>
             <button className="avatar-button" aria-haspopup="menu" aria-expanded={account} aria-label={`Account menu for ${username}`} onClick={() => setAccount(!account)}><Avatar name={username} url={profile?.avatar_url} /></button>

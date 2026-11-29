@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireBackend } from '../../lib/supabase'
+import { rankFromView, type Rank } from '../ranked/ranks'
 
 // Tables added in Phase 4 are not in the generated types yet (same pattern as phase4/api.ts).
 const db = () => requireBackend() as unknown as SupabaseClient
@@ -8,7 +9,7 @@ export type ProfileRow = { id: string; username: string; display_name: string; a
 export type StatsRow = { total_matches: number; wins: number; losses: number; draws: number; completed_puzzles: number; total_completion_time: number }
 export type RatingRow = { rating: number; rank_tier: string; ranked_matches: number; current_streak: number; best_streak: number }
 export type Equipped = { skinSlug: string | null; skinName: string | null; titleName: string | null }
-export type Summary = { profile: ProfileRow; stats: StatsRow | null; rating: RatingRow | null; equipped: Equipped; titlesOwned: number | null; attacksSent: number | null }
+export type Summary = { profile: ProfileRow; stats: StatsRow | null; rating: RatingRow | null; rank: Rank | null; equipped: Equipped; titlesOwned: number | null; attacksSent: number | null }
 
 export type HistoryEntry = {
   id: string; kind: 'classic' | 'battle'; result: 'W' | 'L' | 'D'; completedAt: string; difficulty: string | null
@@ -27,15 +28,16 @@ async function loadEquipped(userId: string): Promise<Equipped> {
 /** Everything the license card and stats grid need. `self` unlocks owner-only reads (inventory, battle stats). */
 export async function loadSummary(profile: ProfileRow, self: boolean): Promise<Summary> {
   const client = db()
-  const [stats, rating, equipped, owned, attacks] = await Promise.all([
+  const [stats, rating, rank, equipped, owned, attacks] = await Promise.all([
     client.from('player_stats').select('total_matches,wins,losses,draws,completed_puzzles,total_completion_time').eq('user_id', profile.id).maybeSingle(),
     client.from('player_ratings').select('rating,rank_tier,ranked_matches,current_streak,best_streak').eq('user_id', profile.id).maybeSingle(),
+    client.from('player_ranks').select('rating,tier,division,placement_games,shield_losses,ladder_position').eq('user_id', profile.id).maybeSingle(),
     loadEquipped(profile.id),
     self ? client.from('player_inventory').select('item_id,cosmetic_items!inner(category)').eq('user_id', profile.id).eq('cosmetic_items.category', 'title') : Promise.resolve(null),
     self ? client.from('battle_players').select('skills_cast').eq('user_id', profile.id).limit(1000) : Promise.resolve(null),
   ])
   return {
-    profile, stats: (stats.data as StatsRow | null) ?? null, rating: (rating.data as RatingRow | null) ?? null, equipped,
+    profile, stats: (stats.data as StatsRow | null) ?? null, rating: (rating.data as RatingRow | null) ?? null, rank: rank.data ? rankFromView(rank.data as Parameters<typeof rankFromView>[0]) : null, equipped,
     titlesOwned: owned && !owned.error ? owned.data.length : null,
     attacksSent: attacks && !attacks.error ? (attacks.data as { skills_cast: number }[]).reduce((n, r) => n + r.skills_cast, 0) : null,
   }
@@ -53,8 +55,14 @@ export async function loadProfileByUsername(username: string) {
 }
 
 export async function loadActiveSeason() {
-  const { data } = await db().from('competitive_seasons').select('name,ends_at').eq('status', 'active').maybeSingle()
-  return data as { name: string; ends_at: string } | null
+  const { data } = await db().from('competitive_seasons').select('id,name,ends_at').eq('status', 'active').maybeSingle()
+  return data as { id: string; name: string; ends_at: string } | null
+}
+
+/** Your ranked results this season, oldest first (rating_history deltas: + win, − loss, 0 draw). */
+export async function loadSeasonResults(userId: string, seasonId: string) {
+  const { data } = await db().from('rating_history').select('delta,created_at').eq('user_id', userId).eq('season_id', seasonId).order('created_at', { ascending: true })
+  return ((data ?? []) as { delta: number }[]).map((r) => r.delta > 0 ? 'W' as const : r.delta < 0 ? 'L' as const : 'D' as const)
 }
 
 type MatchRow = { id: string; mode: string; difficulty: string; started_at: string; ends_at: string; completed_at: string | null; winner_id: string | null; series_id: string | null; room_id: string }

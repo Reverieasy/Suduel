@@ -1,0 +1,71 @@
+/* V3 / 90 Tiers & season, 92 Placements. Hard shadows, no blur or glow. */
+.tiers-v3 { display: grid; gap: 40px; width: min(1200px, calc(100% - 32px)); margin: 44px auto 80px; }
+.tiers-head { display: grid; gap: 12px; }
+.tiers-title { margin: 0; font: 400 clamp(42px, 6vw, 64px)/1 var(--font-arcade); color: var(--white); }
+.tiers-head p { max-width: 600px; margin: 0; font: 400 16px/1.55 var(--font-sans); color: var(--muted); }
+
+.tier-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 4px; margin: 0; padding: 0; list-style: none; border-bottom: 2px solid var(--edge); }
+.tier-steps li { --tone: var(--muted); display: grid; justify-items: center; gap: 10px; }
+.tier-steps .rank-emblem { width: min(110px, 100%); height: auto; }
+.step-band { display: grid; gap: 4px; width: 100%; min-height: calc(60px + var(--step) * 40px); padding: 14px; background: var(--panel); border-top: 3px solid var(--tone); }
+.step-band b { font: 700 14px var(--font-game); color: var(--white); }
+.step-band span { font: 700 9px var(--font-mono); letter-spacing: .12em; color: var(--muted); }
+.step-bronze { --tone: #c8783e; } .step-silver { --tone: #b9c6d6; } .step-gold { --tone: var(--yellow); }
+.step-platinum { --tone: #3fd6b0; } .step-diamond { --tone: var(--blue); } .step-grandmaster { --tone: var(--red); }
+.tier-steps li.is-mine .step-band { background: color-mix(in srgb, var(--tone) 14%, var(--panel)); }
+
+.tiers-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.tiers-body:not(:has(.your-rank)) { grid-template-columns: minmax(0, 640px); }
+.your-rank { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; padding: 28px; background: var(--panel); border: 3px solid var(--blue); border-radius: 4px; box-shadow: 10px 10px 0 var(--blue-deep); }
+.your-rank h2 { margin: 6px 0 14px; font: 400 clamp(30px, 4vw, 42px) var(--font-arcade); color: var(--white); }
+.div-bar { display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; }
+.div-bar i { height: 10px; background: color-mix(in srgb, var(--edge) 80%, transparent); }
+.div-bar i.on { background: var(--blue); }
+.div-line { display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; margin: 12px 0 0; }
+.div-line b { font: 700 16px var(--font-game); color: var(--white); }
+.div-line span { font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--blue); }
+.your-rank .shield-chip { margin-top: 14px; }
+
+.how-ranked h2 { margin: 0 0 14px; font: 400 22px var(--font-arcade); color: var(--white); }
+.how-ranked dl { display: grid; gap: 8px; margin: 0; }
+.how-ranked dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 14px 16px; background: var(--panel); }
+.how-ranked dt { font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--yellow); }
+.how-ranked dd { margin: 0; font: 400 14px/1.45 var(--font-sans); color: var(--white); }
+
+/* Placements (92) */
+.placements { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 56px; align-items: center; padding: 24px 0 8px; }
+.placements-badge { display: grid; justify-items: center; gap: 16px; }
+.unranked-badge { display: grid; place-items: center; width: 170px; height: 170px; border: 6px solid #9fb0c8; border-radius: 22px; background: repeating-linear-gradient(90deg, transparent 0 54px, color-mix(in srgb, #9fb0c8 25%, transparent) 54px 57px), var(--panel); box-shadow: 8px 8px 0 var(--ink); font: 400 96px var(--font-arcade); color: #9fb0c8; }
+.unranked-plate { padding: 8px 20px; border: 3px solid #9fb0c8; font: 400 22px var(--font-arcade); color: #9fb0c8; }
+.placements-copy { display: grid; justify-items: start; gap: 16px; }
+.placements-copy h1 { margin: 0; font: 400 clamp(40px, 6vw, 64px)/1 var(--font-arcade); color: var(--white); }
+.placements-copy p { max-width: 480px; margin: 0; font: 400 16px/1.55 var(--font-sans); color: var(--muted); }
+.placement-slots { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.placement-slots li { display: grid; place-items: center; width: 64px; height: 64px; font: 400 26px var(--font-arcade); color: var(--bg); }
+.slot-W { background: var(--green); } .slot-L { background: var(--red); } .slot-D { background: var(--muted); } .slot-P { background: var(--edge); color: var(--white); }
+.slot-open { border: 2px dashed var(--edge); background: var(--panel); color: var(--muted) !important; }
+.projected { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.projected .mono-label { font-size: 9px; color: var(--muted); }
+.projected b { font: 400 18px var(--font-arcade); color: var(--white); }
+.projected small { font: 700 9px var(--font-mono); color: var(--muted); }
+.placements-copy .button { min-height: 52px; }
+
+@media (max-width: 1000px) {
+  .tier-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; border-bottom: 0; }
+  .step-band { min-height: 0; }
+  .tiers-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 739px) {
+  .tiers-v3 { margin-top: 24px; gap: 28px; }
+  .placements { grid-template-columns: 1fr; gap: 24px; justify-items: center; }
+  .placements-copy { justify-items: stretch; }
+  .unranked-badge { width: 120px; height: 120px; font-size: 64px; }
+  .placement-slots li { width: 52px; height: 52px; font-size: 20px; }
+  .tier-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .your-rank { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px; }
+  .your-rank svg { width: 96px; height: auto; }
+  .div-line { justify-content: center; }
+  .how-ranked dl > div { grid-template-columns: 1fr; gap: 4px; }
+}
+.your-rank .shield-chip { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 8px 12px; border: 2px solid var(--green); font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--green); }
+.your-rank .shield-chip i { width: 10px; height: 10px; background: var(--green); }

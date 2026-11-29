@@ -119,3 +119,34 @@
 .rematch-timer small { font: 700 9px var(--font-mono); letter-spacing: .12em; }
 .rematch-timer.tone-red small { color: var(--red); }
 .rematch-timer.tone-yellow small { color: var(--yellow); }
+
+/* Phase 4: rating before → after (ranked) */
+.result-rating { display: grid; gap: 6px; }
+.result-rating .mono-label { font-size: 9px; color: var(--muted); }
+.rr-line { display: flex; align-items: center; gap: 14px; font: 700 26px var(--font-game); color: var(--muted); }
+.rr-line s { text-decoration: none; }
+.rr-line b { font: 400 38px var(--font-arcade); color: var(--white); }
+.rr-delta { padding: 4px 12px; font: 400 22px var(--font-arcade); color: var(--bg); box-shadow: 4px 4px 0 var(--ink); }
+.rr-delta.up { background: var(--green); } .rr-delta.down { background: var(--red); } .rr-delta.flat { background: var(--muted); }
+.rr-line.big { justify-content: center; }
+
+/* V3 / 91 Rank up */
+.rankup-v3 { display: grid; justify-items: center; gap: 22px; max-width: 900px; margin: 0 auto; padding: 72px 16px 80px; text-align: center; }
+.rankup-v3 > .mono-label { font-size: 11px; letter-spacing: .18em; }
+.rankup-v3 h1 { margin: 0; font: 400 clamp(56px, 9vw, 96px)/1 var(--font-arcade); color: var(--white); text-shadow: 8px 8px 0 var(--blue-deep); }
+.rankup-emblems { display: flex; align-items: center; justify-content: center; gap: 36px; }
+.rankup-prev { opacity: .55; }
+.rankup-steps { display: flex; gap: 4px; }
+.rankup-steps i { width: 18px; height: 18px; background: var(--yellow); }
+.rankup-steps i:nth-child(1) { opacity: .35; } .rankup-steps i:nth-child(2) { opacity: .65; }
+.shield-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border: 2px solid var(--green); font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--green); }
+.shield-chip i { width: 10px; height: 10px; background: var(--green); }
+.rankup-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.rankup-actions .button { min-height: 52px; }
+@media (max-width: 739px) {
+  .rankup-v3 { padding-top: 36px; }
+  .rankup-emblems { gap: 14px; }
+  .rankup-prev svg { width: 72px; height: auto; }
+  .rankup-next svg { width: 130px; height: auto; }
+  .rr-line b { font-size: 30px; }
+}

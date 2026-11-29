@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/store'
 import { Alert } from '../../components/ui/Feedback'
-import { emblemForTier, rankLabel } from '../../components/ui/kit'
 import { cancelRankedQueue, enterRankedQueue, rankedQueueStatus } from './api'
 import { useMyRating } from './useMyRating'
 import '../../styles/v3/ranked.css'
@@ -46,7 +45,7 @@ export default function RankedPage() {
 
   const state: 'connecting' | 'searching' | 'found' | 'ready' | 'error' = error ? 'error' : queue?.status === 'matched' ? 'found' : queue?.status === 'queued' ? 'searching' : !queue && busy ? 'connecting' : 'ready'
   const rating = queue?.rating ?? myRating?.rating ?? null
-  const tier = myRating && emblemForTier(myRating.rank_tier).tier !== 'unranked' ? rankLabel(emblemForTier(myRating.rank_tier).tier, null) : null
+  const tier = myRating ? myRating.rank.placing ? `PLACEMENTS ${myRating.rank.placements}/5` : myRating.rank.label : null
   const username = (profile?.username ?? 'PLAYER').toUpperCase()
 
   return <div className={`ranked-v3 state-${state}`}>
@@ -77,7 +76,7 @@ export default function RankedPage() {
         <span className="mono-label">RANKED · SEASON 01</span>
         <h1>READY<br />TO QUEUE?</h1>
         <p className="ranked-sub">Battle · best of 3{rating !== null ? ` · matched near ${rating.toLocaleString('en-US')}` : ''}.</p>
-        <div className="ranked-actions"><button className="button button-gold" disabled={busy} onClick={search}>FIND RANKED MATCH</button><Link to="/how-to-play" className="button button-outline">HOW RANKED WORKS</Link></div>
+        <div className="ranked-actions"><button className="button button-gold" disabled={busy} onClick={search}>FIND RANKED MATCH</button><Link to="/ranked/tiers" className="button button-outline">HOW RANKED WORKS</Link></div>
       </>}
     </section>
     <footer className="ranked-bar">

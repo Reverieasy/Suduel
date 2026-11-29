@@ -18,6 +18,7 @@ const ProfileEditPage = lazy(() => import('./features/profiles/ProfileEditPage')
 const MatchHistoryPage = lazy(() => import('./features/profiles/MatchHistoryPage'))
 const LockerPage = lazy(() => import('./features/phase4/LockerPage'))
 const ShopPage = lazy(() => import('./features/phase4/ShopPage'))
+const RankedTiersPage = lazy(() => import('./features/ranked/RankedTiersPage'))
 const LeaderboardPage = lazy(() => import('./features/phase4/LeaderboardPage'))
 const CommunityPage = lazy(() => import('./features/phase4/CommunityPage'))
 const PublicProfilePage = lazy(() => import('./features/phase4/PublicProfilePage'))
@@ -48,6 +49,7 @@ export default function App() {
       <Route path="leaderboard" element={<Suspense fallback={<Loader label="LOADING LEADERBOARD…" />}><LeaderboardPage /></Suspense>} />
       <Route path="community" element={<Suspense fallback={<Loader label="LOADING COMMUNITY…" />}><CommunityPage /></Suspense>} />
       <Route path="players/:username" element={<Suspense fallback={<Loader label="LOADING PLAYER…" />}><PublicProfilePage /></Suspense>} />
+      <Route path="ranked/tiers" element={<Suspense fallback={<Loader label="LOADING RANKS…" />}><RankedTiersPage /></Suspense>} />
       <Route path="ranked" element={<Suspense fallback={<Loader label="FINDING RANKED MATCH…" />}><RankedPage /></Suspense>} />
     </Route>
     {DevStates && <><Route path="__error" element={<Suspense fallback={null}><DevStates.Throw /></Suspense>} /><Route path="__loading" element={<Suspense fallback={null}><DevStates.Loading /></Suspense>} /></>}

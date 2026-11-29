@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Avatar } from '../../components/Avatar'
 import { RankEmblem } from '../../components/ui/RankEmblem'
 import { BoardSkin, MiniBoard } from '../../components/ui/BoardSkin'
-import { emblemForTier, isBoardSkin, rankLabel } from '../../components/ui/kit'
+import { isBoardSkin } from '../../components/ui/kit'
 import { formatTime } from '../sudoku/game'
 import type { HistoryEntry, Summary } from './data'
 import type { StatCell } from './stats'
@@ -12,9 +12,9 @@ const since = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 's
 
 /** V3 "Duelist license" card (08 / 44 / 45). Blue for you, red for another player. */
 export function PlayerLicense({ summary, tone = 'blue', footer, displayName, bio }: { summary: Summary; tone?: 'blue' | 'red'; footer?: ReactNode; displayName?: string; bio?: string }) {
-  const { profile, rating, equipped } = summary
-  const ranked = !!rating && rating.ranked_matches > 0
-  const emblem = ranked ? emblemForTier(rating!.rank_tier) : { tier: 'unranked' as const, division: null }
+  const { profile, rating, rank, equipped } = summary
+  const ranked = !!rank && !rank.placing
+  const placing = !!rank && rank.placing && rank.placements > 0
   const skin = isBoardSkin(equipped.skinSlug) ? equipped.skinSlug : 'classic'
   const name = displayName ?? profile.display_name
   const about = bio ?? profile.bio
@@ -22,8 +22,8 @@ export function PlayerLicense({ summary, tone = 'blue', footer, displayName, bio
     <header><span>SUDUEL · DUELIST LICENSE</span><span>S01</span></header>
     <div className="license-id"><Avatar name={profile.username} url={profile.avatar_url} tone={tone} size={100} />
       <div><h2>{name.toUpperCase()}</h2>{equipped.titleName && <span className="tag tag-gold">{equipped.titleName.toUpperCase()}</span>}{about && <p>{about}</p>}</div></div>
-    <div className="license-rank"><RankEmblem tier={emblem.tier} division={emblem.division} size={64} showPlate={false} />
-      <div><strong>{ranked ? rankLabel(emblem.tier, null) : 'UNRANKED'}</strong><span>{ranked ? `${rating!.ranked_matches} RANKED SERIES · ${tone === 'red' ? 'PUBLIC PROFILE' : 'YOUR RANK'}` : 'PLAY RANKED TO EARN A TIER'}</span></div></div>
+    <div className="license-rank"><RankEmblem tier={rank?.tier ?? 'unranked'} division={rank?.division ?? null} size={64} showPlate={false} />
+      <div><strong>{ranked ? rank!.label : 'UNRANKED'}</strong><span>{ranked ? `${rating?.ranked_matches ?? 0} RANKED SERIES · ${rank!.position ? `#${rank!.position} · ` : ''}${tone === 'red' ? 'PUBLIC PROFILE' : 'YOUR RANK'}` : placing ? `PLACEMENTS · ${rank!.placements}/5 SERIES` : 'PLAY RANKED TO EARN A TIER'}</span></div></div>
     <div className="license-skin"><BoardSkin skin={skin} className="license-board"><MiniBoard /></BoardSkin>
       <div><span className="mono-label">EQUIPPED</span><strong>{equipped.skinName ?? 'Classic Blue'} board</strong>{equipped.titleName && <small>{equipped.titleName} title</small>}</div></div>
     <footer><span className="barcode" aria-hidden="true" /><span>{footer ?? `@${profile.username} · SINCE ${since(profile.created_at)}`}</span></footer>

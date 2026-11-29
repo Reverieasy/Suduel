@@ -34,10 +34,10 @@ const solution = Array.from({ length: 81 }, (_, i) => (Math.floor(i/9)*3+Math.fl
 const clues = solution.map((n,i) => i % 3 ? n : 0)
 const initial: RoomSnapshot = {
   server_now: new Date(now).toISOString(), cursor: 1, events: [],
-  room: { id: roomId, mode: isBattle ? 'battle' : 'classic', code: 'A1B2C3D4', host_id: userId, difficulty: 'easy', time_limit: 300, status: 'playing', current_match_id: matchId, created_at: new Date(now).toISOString(), expires_at: new Date(now + 7200000).toISOString() },
+  room: { id: roomId, mode: isBattle ? 'battle' : 'classic', code: 'A1B2C3D4', host_id: userId, difficulty: 'easy', time_limit: 300, status: 'playing', ranked: false, current_match_id: matchId, created_at: new Date(now).toISOString(), expires_at: new Date(now + 7200000).toISOString() },
   players: [userId, rivalId].map((id, index) => ({ user_id: id, seat: index + 1, ready: true, last_seen: new Date(now).toISOString(), username: index ? 'Challenger_1234567890' : 'GridMaster_123456789', display_name: index ? 'A Very Determined Challenger' : 'A Very Determined Solver', avatar_url: null })),
   match: { id: matchId, room_id: roomId, clues, difficulty: 'easy', mode: isBattle ? 'battle' : 'classic', series_id: isBattle ? seriesId : null, round_number: 1, battle_rules: isBattle ? DEFAULT_BATTLE_RULES : null, status: 'active', started_at: new Date(now - 1000).toISOString(), ends_at: new Date(now + Number(query.get('remaining') ?? 299000)).toISOString(), completed_at: null, winner_id: null, outcome: null, previous_match_id: null },
-  progress: [userId, rivalId].map((id) => ({ match_id: matchId, user_id: id, correct_cells: 0, mistakes: 0, completed_at: null, rematch: 'none' })),
+  progress: [userId, rivalId].map((id) => ({ match_id: matchId, user_id: id, correct_cells: 0, mistakes: 0, completed_at: null, rematch: 'none', rematch_requested_at: null })),
   board: { entries: [...clues], version: 0 }, battle: null,
 }
 function effect(skill: Skill, duration: number) {
@@ -60,11 +60,12 @@ if (initial.match!.status === 'finished') {
   if (o) { initial.match!.outcome = o; if (initial.battle && view !== 'intermission') initial.battle.series.outcome = o }
   if (sc && initial.battle) sc.split('-').forEach((n, i) => { initial.battle!.score[i].rounds_won = Number(n) })
   if (pr) initial.progress.forEach((p, i) => { p.correct_cells = i ? Number(pr) : 27; p.mistakes = i ? 3 : 1; p.completed_at = (w === 'rival' ? i : !i) ? new Date(now).toISOString() : null })
-  if (rm === 'asked') initial.progress[1].rematch = 'requested'
-  if (rm === 'sent') initial.progress[0].rematch = 'requested'
+  if (rm === 'asked') { initial.progress[1].rematch = 'requested'; initial.progress[1].rematch_requested_at = new Date(now - 11000).toISOString() }
+  if (rm === 'sent') { initial.progress[0].rematch = 'requested'; initial.progress[0].rematch_requested_at = new Date(now - 6000).toISOString() }
   if (rm === 'declined') initial.progress[1].rematch = 'declined'
   if (rd === 'me' || rd === 'both') initial.progress[0].rematch = 'accepted'
   if (rd === 'rival' || rd === 'both') initial.progress[1].rematch = 'accepted'
+  if (query.get('ranked') === '1') initial.room.ranked = true
 }
 Object.assign(window, { __suduelFixtureSnapshot: initial })
 if (view === 'room-page') useAuth.setState({ session: { user: { id: userId } } as Session, loading: false })
@@ -76,7 +77,7 @@ export function Harness() {
   async function command(name: string, payload?: Record<string, string | number | boolean>) { setLast(JSON.stringify({ name, ...payload })) }
   function cue(kind: string, payload: Record<string,unknown>) { setSnapshot((old) => ({ ...old, cursor: old.cursor+1, server_now: new Date().toISOString(), events: [...(old.events ?? []), { sequence: old.cursor+1, match_id: matchId, kind, created_at: new Date().toISOString(), payload }] })) }
   return <><AudioSystem /><div className="container"><p>UI TEST FIXTURE / NO NETWORK GAMEPLAY</p><button onClick={() => setSettings(true)}>Fixture sound settings</button><button onClick={() => cue('cast',{ actor_id: rivalId, target_id: userId, skill: 'fog', cost: 1, blocked: false })}>Fixture incoming hit</button><button onClick={() => cue('cast',{ actor_id: userId, target_id: rivalId, skill: 'freeze', cost: 2, blocked: false })}>Fixture accepted cast</button><button onClick={() => cue('energy',{ actor_id: userId, units: [{ kind: 'row', index: 0, reward: 1 },{ kind: 'box', index: 0, reward: 2 }], generated: 3, stored: 3, combo: 2 })}>Fixture combo</button><button onClick={() => setSnapshot((old) => ({ ...old, action: { id: crypto.randomUUID(), cell: 0, rejected: true } }))}>Fixture wrong number</button><output data-testid="last-command">{last}</output></div>
-    <main className={s.match?.status === 'active' && (s.battle || view === 'race') ? 'room-page battle-live' : s.match?.status === 'finished' ? 'container page-content room-page' : 'container page-content'}>{view === 'lobby' ? <Lobby snapshot={s} userId={userId} now={clock} busy={false} command={command} start={noop} leave={() => {}} /> : view.endsWith('results') ? <Results snapshot={s} userId={userId} busy={false} command={command} start={noop} /> : view === 'intermission' ? <Intermission snapshot={s} userId={userId} busy={false} command={command} start={noop} /> : view === 'setup' ? <CreateRoom /> : s.battle ? <BattleArena snapshot={s} userId={userId} now={clock} busy={false} online connection="live" command={command} forfeit={() => {}} menu={() => setSettings(true)} /> : <Race snapshot={s} userId={userId} now={clock} busy={false} online command={command} forfeit={() => {}} />}</main>
+    <main className={s.match?.status === 'active' && (s.battle || view === 'race') ? 'room-page battle-live' : s.match?.status === 'finished' ? 'container page-content room-page' : 'container page-content'}>{view === 'lobby' ? <Lobby snapshot={s} userId={userId} now={clock} busy={false} command={command} start={noop} leave={() => {}} /> : view.endsWith('results') ? <Results snapshot={s} userId={userId} now={clock} busy={false} command={command} start={noop} /> : view === 'intermission' ? <Intermission snapshot={s} userId={userId} busy={false} command={command} start={noop} /> : view === 'setup' ? <CreateRoom /> : s.battle ? <BattleArena snapshot={s} userId={userId} now={clock} busy={false} online connection="live" command={command} forfeit={() => {}} menu={() => setSettings(true)} /> : <Race snapshot={s} userId={userId} now={clock} busy={false} online command={command} forfeit={() => {}} />}</main>
     {settings && <AudioSettings onClose={() => setSettings(false)} />}</>
 }
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={view === 'room-page' ? [query.get('start')==='home'?'/':'/room/A1B2C3D4'] : ['/']}>

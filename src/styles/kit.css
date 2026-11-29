@@ -488,3 +488,18 @@ input.toggle:disabled, .toggle-setting input[type=checkbox]:disabled { opacity: 
 .header-toast > div { flex: 1; min-width: 0; padding-left: 6px; }
 .header-toast strong { display: block; font: 400 16px var(--font-arcade); color: var(--white); }
 .header-toast p { margin: 2px 0 0; font: 400 13px var(--font-sans); color: var(--muted); }
+
+/* Shared phone pad extras (NOTES / ERASE / ≡) and the tools sheet: Battle, Race and Practice. */
+.pad-key { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 44px; background: var(--panel2); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); cursor: pointer; }
+.pad-key span { font: 700 8px var(--font-mono); letter-spacing: .06em; }
+.pad-tools span { font: 700 22px var(--font-game); }
+.pad-key.is-on { border-color: var(--yellow); color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, var(--panel2)); }
+.pad-key:disabled { opacity: .45; cursor: not-allowed; }
+.pad-key:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* Tools sheet (phone) */
+.tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tools-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 12px; background: var(--panel2); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); font: 700 13px var(--font-game); letter-spacing: .04em; text-decoration: none; cursor: pointer; }
+.tools-btn.is-on { border-color: var(--yellow); color: var(--yellow); }
+.tools-btn:disabled { opacity: .45; cursor: not-allowed; }
+.tools-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tools-leave { width: 100%; min-height: 52px; margin-top: 20px; }

@@ -330,11 +330,4 @@
   .race-v3 .race-meter { flex-direction: column; justify-content: center; }
   .race-v3 .battle-local-controls { margin-bottom: 4px; }
 }
-/* Tools sheet (phone) */
-.tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.tools-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 12px; background: var(--panel2); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); font: 700 13px var(--font-game); letter-spacing: .04em; text-decoration: none; cursor: pointer; }
-.tools-btn.is-on { border-color: var(--yellow); color: var(--yellow); }
-.tools-btn:disabled { opacity: .45; cursor: not-allowed; }
-.tools-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.tools-leave { width: 100%; min-height: 52px; margin-top: 20px; }
 @media (max-width: 739px) { .bv3 .battle-center .mistake-pressure > span { font-size: 8px; white-space: nowrap; } }

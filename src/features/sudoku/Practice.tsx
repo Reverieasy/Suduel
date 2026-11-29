@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Eraser, Lightbulb, Pause, Pencil, Undo2 } from 'lucide-react'
+import { Eraser, Home, Lightbulb, Pause, Pencil, Undo2 } from 'lucide-react'
 import { Modal } from '../../components/Modal'
+import { Link } from 'react-router'
+import { PHONE, useMediaQuery } from '../../lib/useMediaQuery'
+import { PadExtras } from '../battle/MobileTools'
 import { Alert } from '../../components/ui/Feedback'
 import { Board } from './Board'
 import { DIGITS, type Difficulty } from './engine'
@@ -35,6 +38,9 @@ export default function Practice() {
   const [difficulty, setDifficulty] = useState<Difficulty>(s.game?.puzzle.difficulty ?? 'easy')
   const [confirm, setConfirm] = useState<'new' | 'restart' | null>(null)
   const [dismissedResult, setDismissedResult] = useState(false)
+  // Phones share the 6-column pad with Battle and Race; ≡ opens the Practice tools sheet.
+  const phone = useMediaQuery(PHONE)
+  const [tools, setTools] = useState(false)
   const tabs = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const state = usePractice.getState()
@@ -115,14 +121,24 @@ export default function Practice() {
         <div className="number-pad practice-pad" aria-label="Number controls">{DIGITS.map((digit) => {
           const left = remaining(digit)
           return <button key={digit} className={left ? '' : 'is-done'} onClick={() => usePractice.getState().place(digit)} disabled={controlsOff} aria-label={`Enter ${digit}`}><span>{digit}</span><small>{left ? `${left} LEFT` : 'DONE'}</small></button>
-        })}<button type="button" className={`pad-pause${paused ? ' is-on' : ''}`} onClick={paused ? s.resume : s.pause} disabled={!ready || game.completed} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? 'RESUME' : 'PAUSE'}</button></div>
+        })}{phone && <PadExtras disabled={controlsOff} pencil={s.pencil} erase={() => usePractice.getState().place(0)} toggleNotes={() => usePractice.getState().toggleNotes()} openTools={() => setTools(true)} toolsLabel="Tools: pause, undo, hint, new puzzle, restart and home" />}</div>
       </>}
 
       <div className="practice-actions">
         <button className="button button-outline" onClick={() => game && !game.completed ? setConfirm('new') : newGame()} disabled={s.loading}>NEW PUZZLE</button>
         <button className="button button-outline" onClick={() => setConfirm('restart')} disabled={!ready || game.completed}>RESTART</button>
-        <button className={`button practice-pause ${paused ? 'button-gold' : 'button-outline'}`} onClick={paused ? s.resume : s.pause} disabled={!ready || game.completed} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? 'RESUME' : 'PAUSE'}</button>
+        <button className={`button ${paused ? 'button-gold' : 'button-outline'}`} onClick={paused ? s.resume : s.pause} disabled={!ready || game.completed} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? 'RESUME' : 'PAUSE'}</button>
       </div>
+      {phone && tools && <Modal title="TOOLS" onClose={() => setTools(false)}>
+        <div className="tools-grid">
+          <button type="button" className={`tools-btn${paused ? ' is-on' : ''}`} disabled={!ready || !!game?.completed} onClick={() => { setTools(false); if (paused) s.resume(); else s.pause() }} aria-label={paused ? 'Resume game' : 'Pause game'}><Pause size={20} /> {paused ? 'RESUME' : 'PAUSE'}</button>
+          <button type="button" className="tools-btn" disabled={controlsOff || !game || game.history.length === 0} onClick={() => { setTools(false); usePractice.getState().undo() }}><Undo2 size={20} /> UNDO</button>
+          <button type="button" className="tools-btn" disabled={controlsOff} onClick={() => { setTools(false); s.hint() }} aria-label="Get a hint"><Lightbulb size={20} /> GET A HINT</button>
+          <button type="button" className="tools-btn" disabled={s.loading} onClick={() => { setTools(false); if (game && !game.completed) setConfirm('new'); else newGame() }}>NEW PUZZLE</button>
+          <button type="button" className="tools-btn" disabled={!ready || !!game?.completed} onClick={() => { setTools(false); setConfirm('restart') }}>RESTART</button>
+          <Link to="/" className="tools-btn" aria-label="SUDUEL home"><Home size={20} /> HOME</Link>
+        </div>
+      </Modal>}
       {s.storageWarning && <Alert tone="notice">Browser storage is unavailable. This session’s results will not persist.</Alert>}
     </section>
 

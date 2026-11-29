@@ -105,7 +105,7 @@
 @media (prefers-reduced-motion: reduce) { .loader-blocks i { animation: none; } }
 
 /* M/04 phone practice: one-row stats (mistakes · hints · best), best panel hidden, pause as the pad's 10th key. */
-.practice-v3 .mini-stats .stat-best, .practice-v3 .practice-pad .pad-pause { display: none; }
+.practice-v3 .mini-stats .stat-best { display: none; }
 @media (max-width: 739px) {
   .practice-v3 .mini-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .practice-v3 .mini-stats .stat { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 8px 10px; }
@@ -114,8 +114,13 @@
   .practice-v3 .mini-stats .stat span { font-size: 9px; }
   .practice-v3 .mini-stats .stat strong { font-size: 16px; }
   .practice-v3 .best-panel { display: none; }
-  .practice-v3 .practice-pad .pad-pause { display: grid; place-items: center; min-height: 52px; background: var(--panel2); border: 2px solid var(--edge); color: var(--white); font: 700 11px var(--font-game); letter-spacing: .06em; cursor: pointer; }
-  .practice-v3 .practice-pad .pad-pause.is-on { border-color: var(--yellow); color: var(--yellow); }
-  .practice-v3 .practice-pad .pad-pause:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .practice-v3 .practice-actions .practice-pause { display: none; }
+  /* Shared 6-column pad (1–5 NOTES / 6–9 ERASE ≡); tools row and actions move into the ≡ sheet. */
+  .practice-v3 .practice-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .practice-v3 .practice-pad > button:not(.pad-key):nth-child(-n+5) { order: 1; }
+  .practice-v3 .practice-pad > button:not(.pad-key):nth-child(n+6) { order: 3; }
+  .practice-v3 .practice-pad .pad-key span { font: 700 8px var(--font-mono); letter-spacing: .06em; }
+  .practice-v3 .practice-pad .pad-tools span { font: 700 22px var(--font-game); }
+  .practice-v3 .practice-pad .pad-notes { order: 2; } .practice-v3 .practice-pad .pad-erase { order: 4; } .practice-v3 .practice-pad .pad-tools { order: 5; }
+  .practice-v3 .practice-pad > button { min-height: 48px; margin: 0; }
+  .practice-v3 .practice-tools, .practice-v3 .practice-actions { display: none; }
 }

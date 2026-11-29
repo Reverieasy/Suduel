@@ -121,24 +121,32 @@ Hard shadows: `--shadow-hard*` tokens and the `.hard-shadow*` utilities (0 blur,
   - A public results summary (win/loss + date only, no puzzle or move data) so the leaderboard can show last-10 form.
 - **Locker:** built with the 4 skins in the database now (Classic → Classic Blue, Mint, Solar → Gold Rush, Carbon). Void, Arctic and Inferno arrive with Phase 4.
 
-## Phase 5 polish: effect overlays vs V3 rules (audit 2026-11-28, no changes yet)
+## Phase 5 group C: no blur, no glow (done 2026-11-29)
 
-The battle effect animations were kept as they are in Phase 3. None of them use `filter: blur()`, `backdrop-filter`, `drop-shadow()` or SVG blur.
-These rules use soft (blurred) shadows or radial glows, which V3 doesn't allow. They also hard-code non-token colors:
+Every blurred `box-shadow`, `text-shadow`, `blur()`, `drop-shadow()` and `backdrop-filter` in `src/` was removed. The scan (`box/text-shadow` layers with a blur radius > 0, `blur(`, `drop-shadow(`, `backdrop-filter`) now returns 0 hits.
+Overlays use one V3 colour per attack everywhere: Fog cyan, Freeze purple, Scramble orange, Shield green, energy yellow.
 
-| Rule | Problem | V3 fix |
-|---|---|---|
-| `battle.css .energy-chips .charged` | `0 0 8px` yellow glow | drop the shadow |
-| `battle.css .fog-caption` | blurred text-shadow, 30px pill radius, translucent bg | hard offset shadow, 2–6px radius, `--surface` bg |
-| `battle.css .frost-overlay`, `> span` | inset 38px glow, outer 16px glow, radial vignette, icy hexes | 3px `--freeze` border, flat tint, hard shadow |
-| `battle.css .freeze-screen` | inset 50px/120px screen glow | flat 3px `--freeze` frame |
-| `battle.css .freeze-screen-frost`, `-glint` | radial gradients | flat hatching (frame 16) or keep as art |
-| `battle.css .shield-aura` | inset 16px glow, 8px radius, #2fcb99 | 3px `--shield` border, 4px radius |
-| `battle.css .scramble-accent` | inset 12px glow, #ffa939 | 3px `--scramble` border |
-| `battle.css .visual-block .impact-ring` | 12px green glow | hard ring, no shadow |
+| Was | Now |
+|---|---|
+| Energy chips: 8px glow; charge pulse glow | Yellow fill + 2px yellow border + 2px 0-blur offset; charge pulse is a fill flash (off under reduced motion) |
+| Attack button hover glow | 4px 0-blur offset in the attack colour |
+| Fog caption: blurred text-shadow, 30px pill | 2px cyan border, 4px radius, flat 53% panel tint, 0-blur offset |
+| Fog mask (legacy region fog): radial shading | Flat muted tint, 2px cyan border |
+| Frost overlay: inset 38px glow + radial vignette | 2px purple border, flat 14% purple tint, 0-blur offset |
+| FROZEN label: 16px glow | 2px purple border, panel fill, 0-blur offset |
+| Freeze screen: inset 50px/120px glow, radial mask, corner glints | 3px purple frame, flat 6% tint; mask and glints removed |
+| Shield aura: inset 16px glow, 8px radius | 2px green border, 4px radius, 0-blur offset |
+| Scramble accent: inset 12px glow | 2px orange border, 0-blur offset |
+| Impact ring: 12px glow | Green ring, no shadow |
+| Timer danger/final pulse: text glow | Colour change (already off under reduced motion) |
+| Row praise (legacy): 13px/25px glows | Hard offsets (V3 celebration overrides already applied) |
+| Return toast, modal: 35px/100px soft shadows, backdrop blur | 8px/12px 0-blur offsets, no backdrop blur |
+| Legacy `--skill-color` hexes (Fog was blue) | V3 tokens |
 
-Row celebrations were moved to V3 in Phase 3 piece 6 (`v3/battle.css`), so they are off this list.
-The fog plumes (`.plume-back`/`.plume-front`) are raster art with `filter: brightness()` only. That counts as art, not glow.
+**Kept, and why:**
+- Hard 0-blur text-shadows (titles, countdown, celebration): these are the V3 offset style, not glows.
+- Skin art in `kit.css` (Gold Rush rivets, Void stars, Inferno embers): tiny crisp radial dots that make up the pattern, not halos.
+- Fog plume and ice-rim/frost *images*: raster/SVG art inside the overlays. Fog plumes only use `filter: brightness()`. Their glows were removed; the art stays.
 
 ## Phase 4 additions from Phase 3 review (2026-11-28)
 

@@ -52,7 +52,8 @@ test('Fog smoke and ice frames stay visual, keep controls stable, and honor redu
 })
 
 test('Freeze disables entry only while valid; the same grid resumes without reset', async ({ page }) => {
-  await page.goto('/tests/fixtures/room-harness.html?view=freeze&ttl=1600')
+  // 3s freeze: long enough that page load can't outlast it before the blocked keypress (was flaky at 1.6s).
+  await page.goto('/tests/fixtures/room-harness.html?view=freeze&ttl=3000')
   const grid = page.getByRole('grid', { name: 'Sudoku puzzle', exact: true }), cell = grid.getByRole('button').nth(0)
   await expect(grid).toHaveAttribute('aria-disabled','true')
   await cell.focus(); await page.keyboard.press('1')

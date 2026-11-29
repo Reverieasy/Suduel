@@ -1,9 +1,10 @@
 /* Arcade feedback lives above the grid. It never transforms the playable board. */
-.skill-fog { --skill-color: #149fff; }
-.skill-freeze { --skill-color: #b379ff; }
-.skill-scramble { --skill-color: #ffa939; }
-.skill-shield { --skill-color: #2fcb99; }
-.skill-energy { --skill-color: #ffd03b; }
+/* One V3 colour per attack everywhere: cards, badges, arsenal, announcements and overlays. */
+.skill-fog { --skill-color: var(--cyan); }
+.skill-freeze { --skill-color: var(--purple); }
+.skill-scramble { --skill-color: var(--orange); }
+.skill-shield { --skill-color: var(--green); }
+.skill-energy { --skill-color: var(--yellow); }
 .battle-toolbar { display: grid; grid-template-columns: minmax(165px,1.2fr) repeat(4,minmax(0,1fr)); gap: 12px; padding: 20px; margin-top: 24px; }
 .energy-meter { position: relative; padding: 8px; }
 .energy-transfer { position: absolute; left: 50%; top: 10px; pointer-events: none; }
@@ -12,11 +13,11 @@
 .energy-meter strong { font: 700 23px var(--font-game); color: var(--color-accent); }
 .energy-chips { display: flex; gap: 5px; margin: 10px 0 8px; }
 .energy-chips i { flex: 1; height: 12px; background: #1b3047; border: 1px solid #38506a; border-radius: 2px; transition: background-color 200ms; }
-.energy-chips .charged { background: #ffd03b; border-color: #ffe680; box-shadow: 0 0 8px #ffd03b35; }
+.energy-chips .charged { background: var(--yellow); border: 2px solid var(--yellow); box-shadow: 2px 2px 0 var(--yellow-deep); }
 .energy-meter p { font: 500 10px var(--font-game); }
 .energy-earned .charged { animation: energy-charge 400ms ease-out; }
 .skill-button { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 128px; min-width: 0; padding: 12px 6px; border-radius: 6px; border: 1px solid color-mix(in srgb,var(--skill-color) 55%,transparent); background: color-mix(in srgb,var(--skill-color) 9%,#0b192a); }
-.skill-button:not(:disabled):hover { box-shadow: 0 0 18px color-mix(in srgb,var(--skill-color) 20%,transparent); }
+.skill-button:not(:disabled):hover { box-shadow: 4px 4px 0 color-mix(in srgb,var(--skill-color) 45%,var(--ink)); }
 .skill-button:not(:disabled):active { transform: translateY(1px); }
 .skill-button:disabled { opacity: .65; }
 .skill-button strong { font: 700 13px var(--font-game); color: var(--skill-color); }
@@ -34,9 +35,9 @@
 .attack-flight-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 .arena-flight { position: absolute; inset: 0; animation: arena-projectile 240ms cubic-bezier(.3,.1,.8,.7) forwards; }
 .arena-flight .skill-projectile { animation: none; left: 12%; top: 70%; color: var(--skill-color); }
-.fog-mask { position: absolute; width: calc(100% / 3); height: calc(100% / 3); background: radial-gradient(ellipse at 20% 80%,#7a92a3,#425e75 50%,#253e55); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #9fb8cb; isolation: isolate; }
+.fog-mask { position: absolute; width: calc(100% / 3); height: calc(100% / 3); background: color-mix(in srgb, var(--muted) 45%, var(--panel)); border: 2px solid var(--cyan); display: flex; align-items: center; justify-content: center; overflow: hidden; isolation: isolate; }
 .fog-mask.fog-board { inset: 0; width: 100%; height: 100%; }
-.fog-caption { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 22px; border: 1px solid #d2e5f04d; border-radius: 30px; background: #172c4388; color: #effaff; text-shadow: 0 2px 8px #00182e; }
+.fog-caption { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 22px; border: 2px solid var(--cyan); border-radius: 4px; background: color-mix(in srgb, var(--panel) 53%, transparent); color: var(--white); box-shadow: 3px 3px 0 var(--ink); }
 .fog-caption strong { font: 400 clamp(19px,5cqw,31px) var(--font-arcade); letter-spacing: .06em; }
 .fog-caption small { font: 600 12px var(--font-game); color: #d3e8f6; }
 .fog-plume { position: absolute; width: 190%; height: 180%; left: -45%; top: -35%; background: url('/effects/fog-volume.svg') center/100% 100%; pointer-events: none; will-change: transform; }
@@ -44,15 +45,15 @@
 .plume-left { opacity: .9; top: -40%; left: -70%; animation: fog-roll-left 4.1s ease-in-out -1.2s infinite alternate; }
 .plume-right { opacity: .85; top: -20%; left: -10%; animation: fog-roll-right 4.7s ease-in-out -2.4s infinite alternate; }
 .plume-front { opacity: .85; top: 0; left: -45%; filter: brightness(1.2); animation: fog-roll-front 3.8s ease-in-out -.7s infinite alternate; }
-.frost-overlay { position: absolute; inset: 0; border: 2px solid #b3e4ff; box-shadow: inset 0 0 38px #82c9ff5e; background: radial-gradient(ellipse,transparent 38%,#9bd9ff20 68%,#b8e9ff55); }
+.frost-overlay { position: absolute; inset: 0; border: 2px solid var(--purple); box-shadow: 4px 4px 0 var(--ink); background: color-mix(in srgb, var(--purple) 14%, transparent); }
 .frost-shards { position: absolute; inset: 0; background: url('/effects/ice-rim.svg') center/100% 100%; animation: ice-form 320ms ease-out both; }
 .frost-glint { position: absolute; inset: 0; background: linear-gradient(115deg,transparent 30%,#dcfaff40 45%,transparent 60%); background-size: 260% 100%; animation: ice-glint 1900ms ease-out; }
 .frost-flurries i { position: absolute; left: calc(mod(var(--particle),4) * 24% + 7%); top: calc(round(down,var(--particle) / 4) * 45% + 8%); width: 5px; height: 9px; background: #dbfaff; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); opacity: .7; animation: ice-flurry 2600ms ease-in-out infinite; animation-delay: calc(var(--particle) * -210ms); }
 .frost-overlay > span,.shield-aura > span,.scramble-accent > span { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 3px 10px; white-space: nowrap; border: 1px solid #c2a1ff; background: #182642; color: #eee4ff; font: 700 11px var(--font-game); border-radius: 3px; }
-.frost-overlay > span { border-color: #c1edff; background: #17374f; color: #e1f8ff; box-shadow: 0 0 16px #89d6ff40; }
-.freeze-screen { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; box-shadow: inset 0 0 50px #b8e9ff58,inset 0 0 120px #6aa9ef1a; animation: ice-screen-in 240ms ease-out; }
-.freeze-screen-frost { position: absolute; inset: 0; background: url('/effects/ice-rim.svg') center/100% 100%; opacity: .56; mask-image: radial-gradient(ellipse at center,transparent 42%,#000 90%); }
-.freeze-screen-glint { position: absolute; inset: 0; background: radial-gradient(ellipse at 0 0,#c6f1ff44,transparent 28%),radial-gradient(ellipse at 100% 100%,#bceaff3d,transparent 28%); }
+.frost-overlay > span { border: 2px solid var(--purple); border-radius: 2px; background: var(--panel); color: var(--white); box-shadow: 3px 3px 0 var(--ink); }
+.freeze-screen { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; border: 3px solid var(--purple); background: color-mix(in srgb, var(--purple) 6%, transparent); animation: ice-screen-in 240ms ease-out; }
+.freeze-screen-frost { position: absolute; inset: 0; background: url('/effects/ice-rim.svg') center/100% 100%; opacity: .56; }
+.freeze-screen-glint { display: none; } /* V3: no glints/glows */
 @keyframes fog-roll-back { from { transform: translate(-3%,-7%) scale(1.05) rotate(-8deg); } to { transform: translate(7%,5%) scale(1.16) rotate(3deg); } }
 @keyframes fog-roll-left { from { transform: translate(-12%,9%) rotate(-20deg); } to { transform: translate(18%,-8%) rotate(8deg); } }
 @keyframes fog-roll-right { from { transform: translate(11%,-6%) rotate(150deg); } to { transform: translate(-18%,9%) rotate(185deg); } }
@@ -61,9 +62,9 @@
 @keyframes ice-glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes ice-flurry { 50% { transform: translate(7px,15px) rotate(50deg); opacity: .3; } }
 @keyframes ice-screen-in { from { opacity: 0; } to { opacity: 1; } }
-.shield-aura { position: absolute; inset: 2px; border: 3px solid #2fcb99; border-radius: 8px; box-shadow: inset 0 0 16px #2fcb9945; }
+.shield-aura { position: absolute; inset: 2px; border: 2px solid var(--green); border-radius: 4px; box-shadow: 3px 3px 0 var(--ink); }
 .shield-aura > span { border-color: #2fcb99; color: #b2ffe5; background: #103b35; }
-.scramble-accent { position: absolute; inset: 0; border: 2px solid #ffa939; box-shadow: inset 0 0 12px #ffa93930; }
+.scramble-accent { position: absolute; inset: 0; border: 2px solid var(--orange); box-shadow: 3px 3px 0 var(--ink); }
 .scramble-accent > span { border-color: #ffa939; background: #35250f; color: #ffdcad; }
 .scramble-accent::before,.scramble-accent::after { content: ''; position: absolute; height: 2px; width: 35%; background: #ffa939a0; top: 30%; left: 0; animation: glitch-line 550ms steps(2) 2; }
 .scramble-accent::after { left: auto; right: 0; top: 70%; animation-delay: 100ms; }
@@ -71,7 +72,7 @@
 .feedback-visual { position: absolute; inset: 0; color: var(--skill-color); }
 .light-shake { animation: light-impact 180ms ease-out; }
 .impact-ring { position: absolute; left: 50%; top: 50%; width: 65px; height: 65px; margin: -32px; border: 3px solid currentColor; border-radius: 50%; animation: impact-expand 300ms ease-out forwards; }
-.visual-block .impact-ring { border-width: 5px; box-shadow: 0 0 12px #2fcb9970; }
+.visual-block .impact-ring { border-width: 5px; border-color: var(--green); box-shadow: none; }
 .skill-projectile { position: absolute; left: 5%; top: 72%; display: block; width: 59px; height: 59px; animation: projectile-flight 240ms cubic-bezier(.3,.1,.8,.7) forwards; }
 .projectile-shield { left: calc(50% - 29px); top: calc(50% - 29px); animation: shield-appear 400ms ease-out forwards; }
 .skill-projectile i { position: absolute; width: 16px; height: 3px; left: -15px; top: 22px; background: currentColor; opacity: .6; }
@@ -115,7 +116,7 @@
 .game-settings .toggle-setting { min-height: 36px; }
 .game-settings p { font-size: 12px; }
 .audio-settings-trigger { width: 36px; height: 36px; flex-shrink: 0; }
-@keyframes energy-charge { 50% { box-shadow: 0 0 12px #ffd03b99; } }
+@keyframes energy-charge { 50% { background: var(--white); } }
 @keyframes energy-to-meter { from { transform: translateY(-65px); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(15px); opacity: 0; } }
 @keyframes effect-dissolve { to { opacity: 0; } }
 @keyframes light-impact { 0%,100% { transform: translate(0,0); } 25% { transform: translate(3px,-2px); } 65% { transform: translate(-2px,2px); } }
@@ -129,8 +130,8 @@
 @keyframes particle-burst { from { transform: rotate(var(--angle)) translateX(10px); opacity: 1; } to { transform: rotate(var(--angle)) translateX(65px); opacity: 0; } }
 @keyframes glitch-line { 50% { transform: translateX(90%); opacity: .2; } }
 @keyframes invalid-entry { 0%,40% { background: #752d42; color: #fff; } 25% { transform: translateX(2px); } 60% { transform: translateX(-2px); } }
-@keyframes timer-pulse { 20% { text-shadow: 0 0 18px #ff465855; } }
-@keyframes timer-final { 20% { transform: scale(1.035); text-shadow: 0 0 18px #ff465866; } }
+@keyframes timer-pulse { 20% { color: var(--white); } }
+@keyframes timer-final { 20% { transform: scale(1.035); color: var(--white); } }
 @keyframes intermission-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 800px) {
   .attack-flight-layer { top: -80px; }
@@ -157,7 +158,7 @@
   .intermission-score span { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen-effects *, .battle-toolbar *, .battle-announcements *, .race-clock *, .round-intermission, .sudoku-cell.invalid { animation: none !important; transition: none !important; }
+  .screen-effects *, .battle-toolbar *, .battle-announcements *, .race-clock *, .round-intermission, .sudoku-cell.invalid, .energy-earned .charged { animation: none !important; transition: none !important; }
   .skill-projectile,.impact-particles,.energy-transfer,.scramble-accent::before,.scramble-accent::after { display: none; }
   .impact-ring { opacity: .35; width: 90%; height: 90%; inset: 5%; margin: 0; border-radius: 6px; }
 }

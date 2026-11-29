@@ -204,7 +204,7 @@ kbd, .key-hint {
 }
 .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
 .field:focus-within > label { color: var(--blue); }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); box-shadow: 4px 4px 0 0 #0a4f86; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--bg) 20%, var(--blue-deep)); }
 .field.field-error > label, .field.field-error small { color: var(--red); }
 .field.field-error input { border-color: var(--red); }
 .field small { font: 500 12px var(--font-sans); color: var(--muted); }

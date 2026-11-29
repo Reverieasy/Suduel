@@ -10,13 +10,13 @@
 .podium a { position: relative; display: grid; justify-items: start; gap: 10px; padding: 18px 18px 22px; overflow: hidden; border: 3px solid var(--pod); border-radius: 2px; box-shadow: 10px 10px 0 0 var(--pod-deep); background: linear-gradient(180deg, color-mix(in srgb, var(--pod) 30%, var(--panel)) 0%, var(--panel) 55%); color: var(--white); }
 .podium a:hover { filter: brightness(1.08); }
 .podium-1 { --pod: var(--yellow); --pod-deep: var(--yellow-deep); }
-.podium-2 { --pod: var(--rank-silver); --pod-deep: #56657a; }
-.podium-3 { --pod: var(--orange); --pod-deep: #8a4a10; }
+.podium-2 { --pod: var(--rank-silver); --pod-deep: color-mix(in srgb, var(--bg) 45%, var(--muted)); }
+.podium-3 { --pod: var(--orange); --pod-deep: color-mix(in srgb, var(--orange) 50%, var(--ink)); }
 .podium-1 { width: 264px; } .podium-1 a { min-height: 400px; } .podium-2 a { min-height: 330px; } .podium-3 a { min-height: 300px; }
 .podium-n { position: absolute; right: 12px; top: 0; font: 400 150px/1 var(--font-arcade); color: transparent; -webkit-text-stroke: 3px color-mix(in srgb, var(--pod) 70%, transparent); pointer-events: none; }
 .podium-crown { position: absolute; left: 50%; top: -2px; display: flex; gap: 6px; transform: translateX(-50%); }
 .podium-crown i { width: 22px; height: 18px; background: var(--yellow); }
-.podium-crown i:nth-child(2) { height: 24px; background: #fff3c4; }
+.podium-crown i:nth-child(2) { height: 24px; background: color-mix(in srgb, var(--white) 70%, var(--yellow)); }
 .podium .rank-emblem { position: relative; }
 .podium-name { display: flex; align-items: center; gap: 10px; }
 .podium-name .player-avatar { border-radius: 2px; box-shadow: none; }

@@ -96,7 +96,7 @@
 .arsenal header { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .arsenal header p { max-width: 360px; margin-bottom: 32px; font: 400 15px/27px var(--font-sans); color: var(--muted); }
 .arsenal ul { display: grid; grid-template-columns: repeat(4, 260px); justify-content: space-between; list-style: none; margin: 0; padding: 0; min-height: 492px; }
-.arsenal-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 420px; padding: 24px; background: var(--attack); color: var(--bg); border-radius: 4px; box-shadow: 10px 10px 0 0 #02060c; }
+.arsenal-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 420px; padding: 24px; background: var(--attack); color: var(--bg); border-radius: 4px; box-shadow: 10px 10px 0 0 var(--ink-deep); }
 .arsenal-card:nth-child(2) { margin-top: 56px; } .arsenal-card:nth-child(3) { margin-top: 16px; } .arsenal-card:nth-child(4) { margin-top: 72px; }
 .arsenal-pips { display: flex; gap: 4px; justify-content: flex-end; }
 .arsenal-pips i { width: 12px; height: 12px; background: var(--bg); }

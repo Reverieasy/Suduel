@@ -10,8 +10,8 @@
 .step-band { display: grid; gap: 4px; width: 100%; min-height: calc(60px + var(--step) * 40px); padding: 14px; background: var(--panel); border-top: 3px solid var(--tone); }
 .step-band b { font: 700 14px var(--font-game); color: var(--white); }
 .step-band span { font: 700 9px var(--font-mono); letter-spacing: .12em; color: var(--muted); }
-.step-bronze { --tone: #c8783e; } .step-silver { --tone: #b9c6d6; } .step-gold { --tone: var(--yellow); }
-.step-platinum { --tone: #3fd6b0; } .step-diamond { --tone: var(--blue); } .step-grandmaster { --tone: var(--red); }
+.step-bronze { --tone: var(--rank-bronze); } .step-silver { --tone: color-mix(in srgb, var(--muted) 65%, var(--white)); } .step-gold { --tone: var(--yellow); }
+.step-platinum { --tone: var(--rank-platinum); } .step-diamond { --tone: var(--blue); } .step-grandmaster { --tone: var(--red); }
 .tier-steps li.is-mine .step-band { background: color-mix(in srgb, var(--tone) 14%, var(--panel)); }
 
 .tiers-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -35,8 +35,8 @@
 /* Placements (92) */
 .placements { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 56px; align-items: center; padding: 24px 0 8px; }
 .placements-badge { display: grid; justify-items: center; gap: 16px; }
-.unranked-badge { display: grid; place-items: center; width: 170px; height: 170px; border: 6px solid #9fb0c8; border-radius: 22px; background: repeating-linear-gradient(90deg, transparent 0 54px, color-mix(in srgb, #9fb0c8 25%, transparent) 54px 57px), var(--panel); box-shadow: 8px 8px 0 var(--ink); font: 400 96px var(--font-arcade); color: #9fb0c8; }
-.unranked-plate { padding: 8px 20px; border: 3px solid #9fb0c8; font: 400 22px var(--font-arcade); color: #9fb0c8; }
+.unranked-badge { display: grid; place-items: center; width: 170px; height: 170px; border: 6px solid color-mix(in srgb, var(--muted) 90%, var(--white)); border-radius: 22px; background: repeating-linear-gradient(90deg, transparent 0 54px, color-mix(in srgb, color-mix(in srgb, var(--muted) 90%, var(--white)) 25%, transparent) 54px 57px), var(--panel); box-shadow: 8px 8px 0 var(--ink); font: 400 96px var(--font-arcade); color: color-mix(in srgb, var(--muted) 90%, var(--white)); }
+.unranked-plate { padding: 8px 20px; border: 3px solid color-mix(in srgb, var(--muted) 90%, var(--white)); font: 400 22px var(--font-arcade); color: color-mix(in srgb, var(--muted) 90%, var(--white)); }
 .placements-copy { display: grid; justify-items: start; gap: 16px; }
 .placements-copy h1 { margin: 0; font: 400 clamp(40px, 6vw, 64px)/1 var(--font-arcade); color: var(--white); }
 .placements-copy p { max-width: 480px; margin: 0; font: 400 16px/1.55 var(--font-sans); color: var(--muted); }

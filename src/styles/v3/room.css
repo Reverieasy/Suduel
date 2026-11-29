@@ -18,7 +18,7 @@
 .lobby-slots { display: grid; grid-template-columns: minmax(0, 350px) auto minmax(0, 350px); justify-content: center; align-items: center; gap: 40px; }
 .lobby-vs { font: 400 48px var(--font-arcade); color: var(--edge); }
 .lobby-slot { display: grid; justify-items: center; gap: 12px; padding: 32px 28px 28px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; text-align: center; }
-.lobby-slot.is-you.is-ready { border-color: var(--green); box-shadow: 6px 6px 0 0 #13664c; }
+.lobby-slot.is-you.is-ready { border-color: var(--green); box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--green) 45%, var(--ink-deep)); }
 .lobby-slot.is-rival { border-color: var(--red); }
 .lobby-slot .player-avatar { box-shadow: 6px 6px 0 0 var(--ink-deep); border-radius: 0; font-size: 36px; }
 .lobby-slot h2 { margin-top: 12px; font: 400 28px var(--font-arcade); color: var(--white); overflow-wrap: anywhere; }

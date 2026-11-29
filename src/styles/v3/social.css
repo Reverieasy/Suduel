@@ -7,8 +7,8 @@
 .locker-grid { display: grid; grid-template-columns: minmax(0, 440fr) minmax(0, 700fr); gap: 60px; align-items: start; }
 .locker-preview { --rar: var(--muted); --rar-deep: var(--ink); display: grid; gap: 18px; padding: 24px; border: 3px solid var(--rar); border-radius: 2px; box-shadow: 12px 12px 0 0 var(--rar-deep);
   background: linear-gradient(135deg, color-mix(in srgb, var(--rar) 22%, var(--panel)), var(--panel) 60%); }
-.rarity-rare { --rar: var(--blue); --rar-deep: #0a4f86; } .rarity-epic { --rar: var(--yellow); --rar-deep: var(--yellow-deep); }
-.rarity-legendary { --rar: var(--purple); --rar-deep: #4a2a85; } .rarity-default { --rar: var(--edge); --rar-deep: var(--ink); }
+.rarity-rare { --rar: var(--blue); --rar-deep: color-mix(in srgb, var(--bg) 20%, var(--blue-deep)); } .rarity-epic { --rar: var(--yellow); --rar-deep: var(--yellow-deep); }
+.rarity-legendary { --rar: var(--purple); --rar-deep: color-mix(in srgb, var(--purple) 40%, var(--ink)); } .rarity-default { --rar: var(--edge); --rar-deep: var(--ink); }
 .locker-preview-top { display: flex; justify-content: space-between; align-items: center; }
 .locker-preview-top .mono-label { font-size: 10px; color: var(--rar); }
 .locker-preview .skin-preview { max-width: 320px; justify-self: center; margin: 4px 0 22px; }

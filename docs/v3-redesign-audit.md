@@ -153,3 +153,14 @@ Overlays use one V3 colour per attack everywhere: Fog cyan, Freeze purple, Scram
 - Battle results: sum the stats (attacks sent, attacks blocked, energy earned, mistakes, time) across all rounds of the series. Today the server keeps `battle_players` per match, so the results card shows the final round only and says "BATTLE STATS · FINAL ROUND ONLY". Keep that label until the summed stats exist.
 - Results: rating delta, XP/level, unlocks and personal-best callouts (frames 04/05/63) need rating_history and progression data in the snapshot.
 - Rematch requests don't expire server-side. The client now withdraws a pending request (existing rematch_decline) when its sender leaves the room or closes the tab, and hides Accept once the sender's last_seen is more than 15s old. A server-side expiry would also cover crashes and network drops.
+
+## Phase 5 group D: hex → tokens (done 2026-11-29)
+
+All UI hex colours in `src/styles` were replaced (155 automatically, 6 by hand). Each one became a V3 token (`var(--blue)`…), a two-token `color-mix()` of V3 tokens (for in-between shades), or `color-mix(… N%, transparent)` for alpha. Accepted mixes are visually identical (RGB distance ≤ 12). The six that weren't close enough were mapped by hand: rank-step tones use `--rank-bronze`/`--rank-platinum`, and the deep shades use mixes with `--ink`.
+
+**Kept as palettes, and why:**
+- `tokens.css`: the palette itself.
+- Board-skin definitions in `kit.css` (`.skin-*` blocks, `--skin-*`/`--board-*`): each skin's own art colours, defined once per skin.
+- `RankEmblem.tsx`: SVG artwork colours for the tier emblems.
+
+`src/styles/styleRules.test.ts` fails the unit tests if a blurred shadow, `blur()`/`drop-shadow()` or a hex colour appears outside those places.

@@ -10,8 +10,8 @@
 .view-all:hover { color: var(--white); }
 
 /* License */
-.license { --tone: var(--blue); --tone-deep: #0a4f86; position: relative; width: 100%; background: var(--panel); border: 3px solid var(--tone); border-radius: 4px; box-shadow: 12px 12px 0 0 var(--tone-deep); }
-.license.tone-red { --tone: var(--red); --tone-deep: #7a1822; }
+.license { --tone: var(--blue); --tone-deep: color-mix(in srgb, var(--bg) 20%, var(--blue-deep)); position: relative; width: 100%; background: var(--panel); border: 3px solid var(--tone); border-radius: 4px; box-shadow: 12px 12px 0 0 var(--tone-deep); }
+.license.tone-red { --tone: var(--red); --tone-deep: color-mix(in srgb, var(--ink-deep) 25%, var(--red-deep)); }
 .license > header { display: flex; justify-content: space-between; padding: 12px 20px; background: var(--tone); font: 700 10px var(--font-mono); letter-spacing: .12em; color: var(--bg); }
 .license-id { display: grid; grid-template-columns: 100px 1fr; gap: 16px; padding: 20px 20px 0; }
 .license-id .player-avatar { border-radius: 2px; box-shadow: none; font-size: 40px; }

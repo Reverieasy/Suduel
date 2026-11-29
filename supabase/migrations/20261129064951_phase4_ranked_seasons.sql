@@ -1,7 +1,7 @@
 -- Phase 4: tiers + divisions + Grandmaster, placements, demotion shield, seasons, rating history,
 -- public results summary, per-series battle stats, rematch expiry, skin catalog, guest catalog read.
 -- Approved 2026-11-28 (docs/phase4-proposal.md) with one change: Grandmaster = top 100 AND rating >= 2000.
--- Requires 20261127120000_name_moderation.sql (profiles.hidden_from_public) to be applied first.
+-- Requires 20261129064755_name_moderation.sql (profiles.hidden_from_public) to be applied first.
 
 -- 1. Tiers and divisions ----------------------------------------------------------------------------
 create or replace function public.rank_tier_for(p_rating integer) returns text
@@ -74,8 +74,8 @@ grant select on public.rating_history to authenticated;
 
 -- Backfill finished ranked matches: rating after each match = today's rating minus all later deltas.
 insert into public.rating_history (user_id, season_id, ranked_match_id, series_id, rating, delta, tier, division, created_at)
-select user_id, season_id, id, series_id, rating_after, delta,
-       public.rank_tier_for(rating_after), public.rank_division_for(rating_after, public.rank_tier_for(rating_after)), completed_at
+select user_id, season_id, id, series_id, rating_after::int, delta,
+       public.rank_tier_for(rating_after::int), public.rank_division_for(rating_after::int, public.rank_tier_for(rating_after::int)), completed_at
 from (
   select e.*, gm.series_id,
          greatest(0, pr.rating - coalesce(sum(e.delta) over (partition by e.user_id order by e.completed_at desc, e.id

@@ -103,7 +103,7 @@ Hard shadows: `--shadow-hard*` tokens and the `.hard-shadow*` utilities (0 blur,
 
 ## Decisions (2026-11-27, later)
 
-- **Name moderation** (`supabase/migrations/20261127120000_name_moderation.sql`): display-name check is required (usernames are locked). `hidden_from_public` is excluded from the public top 10 and the leaderboard; public profile pages stay reachable by link. The leaderboard filter is added in code once the migration is applied.
+- **Name moderation** (`supabase/migrations/20261129064755_name_moderation.sql`): display-name check is required (usernames are locked). `hidden_from_public` is excluded from the public top 10 and the leaderboard; public profile pages stay reachable by link. The leaderboard filter is added in code once the migration is applied.
 - **Leaderboard tabs:** Season only, until all-time, friends or region data exists.
 - **Phase 4 migration proposal must also include:**
   - `rating_history (user_id, rating, delta, series_id, created_at)`, written after each ranked series. It powers rank arrows, biggest climbers, "▲N this week" and Rating · 30D.

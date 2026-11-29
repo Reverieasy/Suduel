@@ -2,7 +2,7 @@
 
 Status: **proposal only. Nothing below has been applied.** Written 2026-11-28 against project `curftgyefvgakxnmrqye`.
 
-Everything ships as **one migration**: `supabase/migrations/20261128120000_phase4_ranked_seasons.sql`. Supabase runs a migration in a single transaction, so if any statement fails, none of it applies. The sections below are in file order. Each section gives the SQL, what changes for existing players, and how to roll it back.
+Everything ships as **one migration**: `supabase/migrations/20261129064951_phase4_ranked_seasons.sql`. Supabase runs a migration in a single transaction, so if any statement fails, none of it applies. The sections below are in file order. Each section gives the SQL, what changes for existing players, and how to roll it back.
 
 ## 0. What the database looks like today (read-only checks)
 
@@ -206,7 +206,7 @@ revoke all on function private.start_season(text, timestamptz, timestamptz), pri
 ```sql
 drop view public.player_ranks;
 drop function private.start_season(text, timestamptz, timestamptz);
--- restore the previous finalize_ranked_result (K=32, symmetric) from 20261111153000_ranked_series_result_fix.sql
+-- restore the previous finalize_ranked_result (K=32, symmetric) from 20261111060109_ranked_series_result_fix.sql
 drop function private.apply_ranked_result(uuid, integer, numeric, uuid, uuid, uuid);
 drop table public.player_season_results;
 alter table public.competitive_seasons drop column reset_target, drop column reset_factor;

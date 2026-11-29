@@ -3,6 +3,17 @@
 Source: Figma file `NKTF0YPvaohA9AhBmF46fe`, page **08 · SUDUEL V3 — Arcade Redesign** (`155:2`).
 Rules source of truth: `src/features/battle/rules.ts`.
 
+## Phase status
+
+| Phase | Status | Verified |
+|---|---|---|
+| 0 · Audit and tokens | Done | |
+| 1 · Kit components | Done | |
+| 2 · Pages | Done | |
+| 3 · Room and match flow | **Verified 2026-11-29** | `scripts/test-live.ps1` passed. Manual two-browser runs: ranked Battle went 1–1 to round 3, all 4 attacks, chat hotkey guard, forfeit; Classic Race had hidden rival numbers, results and forfeit. |
+| 4 · Ranked, seasons, history, shop | **Verified 2026-11-29** | Migrations `20261129064755_name_moderation` and `20261129064951_phase4_ranked_seasons` applied to `curftgyefvgakxnmrqye`. Manual run: rating before → after, series stats, rank screens, rematch expiry, RIVAL LEFT. |
+| 5 · Mobile and QA | In progress | |
+
 ## Tokens
 
 `src/styles/tokens.css` mirrors the Figma collection "SUDUEL V2 / Arcade". The legacy names

@@ -64,6 +64,9 @@
   --bg: var(--color-bg); --top: var(--color-top); --panel: var(--color-panel); --panel2: var(--color-panel2);
   --grid: var(--color-grid); --edge: var(--color-edge);
   /* Darker "pressed" shades used for hard drop shadows under buttons and keys. */
+  /* Contrast tokens (Phase 5 group E): fills that carry white text (>= 4.5:1), red text on red tints, control borders (>= 3:1). */
+  --blue-fill: #0a72c2; --red-fill: #d42235; --red-text: #ff6b79; --edge-control: #5b7799;
+  --text-dim: #7a8ea8; /* dimmest text that still reads 4.5:1 on top, panel and panel2 */
   --blue-deep: #0a5fa0; --red-deep: #a3202d; --yellow-deep: #a8841a; --ink: #050c16; --ink-deep: #03080f; --white: var(--color-white); --muted: var(--color-muted);
   --blue: var(--color-blue); --red: var(--color-red); --yellow: var(--color-yellow); --green: var(--color-green);
   --purple: var(--color-purple); --orange: var(--color-orange); --cyan: var(--color-cyan);

@@ -97,7 +97,7 @@ export function BattleArena({ snapshot: s, userId, now, busy, online, connection
         <div className="rival-head"><span className="mono-label red">THEIR GRID{phone ? '' : ' · LIVE'}</span>{phone && <span className="strip-sub">{rivalOffline ? 'OFFLINE' : 'LIVE'} · {rivalPercent}% FILLED</span>}<span className="rival-effects">{remoteEffects.map((e) => <EffectBadge key={e.id} skill={e.skill as Skill} label={`${e.skill} · ${Math.max(0,(Date.parse(e.expires_at)-now)/1000).toFixed(0)}s`}/>)}</span></div>
         <div className="battle-grid-container"><div className="battle-grid-stack"><OpponentBoard board={shownRival} changedCell={typeof latestMove?.payload.cell==='number'?latestMove.payload.cell:undefined}/><ScreenEffects effects={remoteEffects} now={now} matchId={match.id} playerId={rival.user_id} audible={false}/><RowCelebration matchId={match.id} playerId={rival.user_id} rival/></div></div>
         <div className="rival-status">
-          <div><strong aria-label="Rival energy">{rivalState.energy} / {battle.series.rules.maxEnergy}</strong><span>ENERGY</span></div>
+          <div><strong role="meter" aria-valuemin={0} aria-valuemax={battle.series.rules.maxEnergy} aria-valuenow={rivalState.energy} aria-label="Rival energy">{rivalState.energy} / {battle.series.rules.maxEnergy}</strong><span>ENERGY</span></div>
           <div><strong>{rivalState.genuine_mistakes}</strong><span>MISTAKES</span></div>
           <div><strong>{rivalPercent}%</strong><span>FILLED</span></div>
           <small>{rivalOffline ? 'CONNECTION INTERRUPTED · GRACE PERIOD' : battle.series.rules.puzzleAssignment?.startsWith('independent-') ? 'INDEPENDENT PUZZLES · SAME DIFFICULTY' : 'LEGACY SHARED PUZZLE'}</small>

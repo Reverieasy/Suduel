@@ -9,6 +9,7 @@ import { DISCONNECT_GRACE_MS } from '../battle/rules'
 import { RankEmblem } from '../../components/ui/RankEmblem'
 import { rankScore } from '../ranked/ranks'
 import { loadRatingChange, loadSeriesStats, type RatingChange, type SeriesStats } from './resultsData'
+import { useAnnouncement } from '../../lib/useAnnouncement'
 import '../../styles/v3/results.css'
 
 interface Props { snapshot: RoomSnapshot; userId: string; now?: number; busy: boolean; command: (name: string, payload?: Record<string, string | number | boolean>) => Promise<void>; start: () => Promise<void> }
@@ -122,10 +123,12 @@ export function Results({ snapshot: s, userId, now, busy, command, start }: Prop
       : youAsked ? <button className="button button-gold" disabled>REQUEST SENT</button>
         : <button className={`button ${won || draw ? 'button-gold' : 'button-red'}`} disabled={busy} onClick={() => void request('rematch_request', { match_id: match.id })}>{won || draw ? 'REMATCH' : 'RUN IT BACK'}</button>
 
+  const resultSpoken = useAnnouncement(`${line1} ${line2} ${sub}`)
   // V3 / 91: a promotion takes over the results until the player moves on.
-  if (promoted && !rankUpSeen) return <RankUp change={rating!} score={`${mine}–${theirs}`} onDone={() => setRankUpSeen(true)} />
+  const live = <p className="sr-only" aria-live="assertive" aria-atomic="true">{resultSpoken}</p>
+  if (promoted && !rankUpSeen) return <>{live}<RankUp change={rating!} score={`${mine}–${theirs}`} onDone={() => setRankUpSeen(true)} /></>
 
-  return <section className={`results-v3 tone-${tone}`}>
+  return <section className={`results-v3 tone-${tone}`}>{live}
     <div className="results-main">
       <span className="result-ghost" aria-hidden="true">{ghost}</span>
       <span className="mono-label result-kicker result-score">{kicker}</span>

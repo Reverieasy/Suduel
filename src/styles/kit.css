@@ -28,7 +28,7 @@ body { background: var(--bg); color: var(--white); }
 
 /* ── Button ─────────────────────────────────────────────────────────── */
 .button {
-  --btn-bg: var(--blue); --btn-edge: var(--blue-deep); --btn-fg: var(--white);
+  --btn-bg: var(--blue-fill); --btn-edge: var(--blue-deep); --btn-fg: var(--white);
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 52px; padding: 14px 30px; border: 2px solid var(--btn-edge); border-radius: 4px;
   background: var(--btn-bg); color: var(--btn-fg); box-shadow: 0 5px 0 0 var(--btn-edge);
@@ -38,8 +38,8 @@ body { background: var(--bg); color: var(--white); }
 .button:hover:not(:disabled) { background: var(--btn-bg); filter: brightness(1.08); transform: none; }
 .button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 0 var(--btn-edge); }
 .button:disabled { opacity: .45; }
-.button-red { --btn-bg: var(--red); --btn-edge: var(--red-deep); }
-.button-red:hover:not(:disabled) { background: var(--red); }
+.button-red { --btn-bg: var(--red-fill); --btn-edge: var(--red-deep); }
+.button-red:hover:not(:disabled) { background: var(--red-fill); }
 .button-gold { --btn-bg: var(--yellow); --btn-edge: var(--yellow-deep); --btn-fg: var(--bg); }
 .button-gold:hover:not(:disabled) { background: var(--yellow); }
 .button-outline, .button-ghost { --btn-bg: var(--panel2); --btn-edge: var(--ink); --btn-fg: var(--white); border-color: var(--ink); }
@@ -72,7 +72,7 @@ kbd, .key-hint {
 }
 .badge { --tag: var(--muted); }
 .badge.blue, .tag-blue { --tag: var(--blue); }
-.badge.red, .tag-red { --tag: var(--red); }
+.badge.red, .tag-red { --tag: var(--red-text); }
 .badge.yellow, .tag-gold { --tag: var(--yellow); }
 .badge.green, .tag-green { --tag: var(--green); }
 .badge.purple, .tag-purple { --tag: var(--purple); }
@@ -84,10 +84,10 @@ kbd, .key-hint {
   --avatar-size: 48px; position: relative; overflow: hidden; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--avatar-size); height: var(--avatar-size); border: 0; border-radius: 4px;
-  background: var(--blue); color: var(--white); box-shadow: 4px 4px 0 0 var(--ink);
+  background: var(--blue-fill); color: var(--white); box-shadow: 4px 4px 0 0 var(--ink);
   font: 400 calc(var(--avatar-size) * .375)/1 var(--font-arcade);
 }
-.player-avatar.avatar-red, .opponent-avatar { background: var(--red); color: var(--white); border: 0; }
+.player-avatar.avatar-red, .opponent-avatar { background: var(--red-fill); color: var(--white); border: 0; }
 .player-avatar.avatar-gold { background: var(--yellow); color: var(--bg); }
 .player-avatar img { border-radius: 0; }
 
@@ -495,11 +495,36 @@ input.toggle:disabled, .toggle-setting input[type=checkbox]:disabled { opacity: 
 .pad-tools span { font: 700 22px var(--font-game); }
 .pad-key.is-on { border-color: var(--yellow); color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, var(--panel2)); }
 .pad-key:disabled { opacity: .45; cursor: not-allowed; }
-.pad-key:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pad-key:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 /* Tools sheet (phone) */
 .tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tools-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 12px; background: var(--panel2); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); font: 700 13px var(--font-game); letter-spacing: .04em; text-decoration: none; cursor: pointer; }
 .tools-btn.is-on { border-color: var(--yellow); color: var(--yellow); }
 .tools-btn:disabled { opacity: .45; cursor: not-allowed; }
-.tools-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tools-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .tools-leave { width: 100%; min-height: 52px; margin-top: 20px; }
+
+/* Group E: one focus ring everywhere (hard 2px yellow, 2px offset, keyboard only). Board cells use an inset ring. */
+.field :is(input, select, textarea):focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+:is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="radio"]):focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; box-shadow: none; }
+.sudoku-cell:focus-visible, .sudoku-board :focus-visible { outline-offset: -3px; }
+
+/* Group E: 44px tap targets for links and small controls (board cells are the one exception: 9 must fit 390px). */
+.brand-link, .login-link, .skip-link, .home-music-control, .site-footer a, a.view-all,
+a.text-link:not(p a), button.text-link, .text-button, .auth-guest, .auth-back, .title-chip { display: inline-flex; align-items: center; min-height: 44px; }
+.home-music-control { min-width: 44px; justify-content: center; }
+.modal-close { width: 44px; height: 44px; }
+p a.text-link { display: inline-block; padding-block: 14px; margin-block: -14px; }
+
+/* Group E: reduced motion safety net. Every animation and transition becomes instant (scramble glitch, freeze
+   frame, podium/intermission entrances, toast slides). Specific rules above still switch some off entirely. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+}
+
+/* Group E: interactive control borders reach 3:1 against their surfaces (--edge-control). Panels and dividers keep --edge. */
+.button-outline, .button-ghost, .button-outline:hover:not(:disabled) { border-color: var(--edge-control); }
+.number-pad button, .pad-key, .tools-btn, .field input, .field select, .field textarea, .room-chat textarea,
+.segment-options, .difficulty-tabs, .locker-tabs-v3 button, .wall-filters button, .gg, .comments-toggle, .practice-tools button,
+.battle-local-controls .number-pad button, .bv3 .pad-key, .bv3 .battle-utilities button { border-color: var(--edge-control); }
+.number-pad button.is-done, .bv3 .number-pad button.is-done { border-color: var(--edge-control); }

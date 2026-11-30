@@ -96,7 +96,7 @@ export function Race({ snapshot: s, userId, now, busy, online, connection = 'liv
       </section>
       <section className="battle-board-panel rival-battle-panel" aria-label="Opponent race board">
         <div className="rival-head"><span className="mono-label red">THEIR GRID{phone ? '' : ` · ${rivalOffline ? 'OFFLINE' : 'LIVE'}`}</span>{phone && <span className="strip-sub">{rivalOffline ? 'OFFLINE' : 'LIVE'} · {rivalPercent}% FILLED</span>}</div>
-        <div className="battle-grid-container"><div className="battle-grid-stack"><div className="opponent-board race-rival-board" aria-label="Opponent puzzle preview. Their entered numbers remain hidden.">{match.clues.map((digit, index) => <span key={index} className={`${index % 9 === 2 || index % 9 === 5 ? 'box-right' : ''} ${Math.floor(index / 9) === 2 || Math.floor(index / 9) === 5 ? 'box-bottom' : ''}`}>{digit || ''}</span>)}</div></div></div>
+        <div className="battle-grid-container"><div className="battle-grid-stack"><div className="opponent-board race-rival-board" role="img" aria-label="Opponent puzzle preview. Their entered numbers remain hidden.">{match.clues.map((digit, index) => <span key={index} className={`${index % 9 === 2 || index % 9 === 5 ? 'box-right' : ''} ${Math.floor(index / 9) === 2 || Math.floor(index / 9) === 5 ? 'box-bottom' : ''}`}>{digit || ''}</span>)}</div></div></div>
         <div className="rival-status">
           <div><strong>{other.correct_cells}</strong><span>CORRECT</span></div>
           <div><strong>{other.mistakes}</strong><span>MISTAKES</span></div>

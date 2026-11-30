@@ -44,6 +44,12 @@ export function HowToPlay() {
       </tr>)}</tbody></table>
     </section>
 
+    <section className="keys-table" aria-labelledby="keys-title">
+      <header><h2 id="keys-title">KEYBOARD</h2><span className="mono-label">DESKTOP · ANY MODE</span></header>
+      <dl>{([['← ↑ → ↓', 'Move around the board'], ['1–9', 'Enter a number'], ['N', 'Notes on / off'], ['Backspace · Delete', 'Erase'], ['Q', 'Fog (Battle)'], ['W', 'Freeze (Battle)'], ['E', 'Scramble (Battle)'], ['R', 'Shield (Battle)'], ['Esc', 'Close a dialog or sheet']] as const).map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}</dl>
+      <p>Keys do nothing while you type in chat or a form, or while a dialog is open.</p>
+    </section>
+
     <ul className="rule-notes">
       <li className="tone-blue"><h3>BATTLE</h3><p>Best of 3. A drawn round replays with a fresh grid.</p></li>
       <li className="tone-cyan"><h3>CLASSIC RACE</h3><p>One round. No attacks, no energy, no entry lock. Fastest fill wins.</p></li>

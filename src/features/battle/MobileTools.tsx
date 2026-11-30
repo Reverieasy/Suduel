@@ -8,7 +8,7 @@ import { Modal } from '../../components/Modal'
  */
 export function PadExtras({ disabled, pencil, erase, toggleNotes, openTools, toolsLabel = 'Tools: match menu, resync, home and leave' }: { disabled: boolean; pencil: boolean; erase: () => void; toggleNotes: () => void; openTools: () => void; toolsLabel?: string }) {
   return <>
-    <button type="button" className={`pad-key pad-notes${pencil ? ' is-on' : ''}`} disabled={disabled} aria-pressed={pencil} aria-label={`Notes ${pencil ? 'on' : 'off'}`} onClick={toggleNotes}><Pencil size={18} aria-hidden="true" /><span>NOTES</span></button>
+    <button type="button" className={`pad-key pad-notes${pencil ? ' is-on' : ''}`} disabled={disabled} aria-pressed={pencil} aria-label={`Notes, ${pencil ? 'on' : 'off'}`} onClick={toggleNotes}><Pencil size={18} aria-hidden="true" /><span>NOTES</span></button>
     <button type="button" className="pad-key pad-erase" disabled={disabled} aria-label="Erase" onClick={erase}><Eraser size={18} aria-hidden="true" /><span>ERASE</span></button>
     <button type="button" className="pad-key pad-tools" aria-haspopup="dialog" aria-label={toolsLabel} onClick={openTools}><span aria-hidden="true">≡</span></button>
   </>

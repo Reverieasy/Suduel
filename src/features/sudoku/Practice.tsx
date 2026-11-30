@@ -103,7 +103,7 @@ export default function Practice() {
         <div className="mini-stats">
           <div className="stat"><span>MISTAKES</span><strong className={game.mistakes ? 'red' : ''}>{game.mistakes}</strong></div>
           <div className="stat"><span>HINTS USED</span><strong className={game.hints ? 'yellow' : ''}>{game.hints}</strong></div>
-          <div className="stat"><span>CELLS LEFT</span><strong aria-label={`${total - solved} cells left of ${total}`}>{total - solved}</strong></div>
+          <div className="stat"><span>CELLS LEFT</span><strong role="img" aria-label={`${total - solved} cells left of ${total}`}>{total - solved}</strong></div>
           {/* M/04: phones show BEST in place of cells left (the best panel is hidden there). */}
           <div className="stat stat-best"><span>BEST</span><strong className="green">{best === null ? '—' : formatTime(best)}</strong></div>
         </div>
@@ -118,9 +118,9 @@ export default function Practice() {
           <button onClick={() => usePractice.getState().undo()} disabled={controlsOff || game.history.length === 0}><Undo2 size={18} aria-hidden="true" /><span>Undo</span></button>
           <button onClick={s.hint} disabled={controlsOff}><Lightbulb size={18} aria-hidden="true" /><span>Get a hint</span></button>
         </div>
-        <div className="number-pad practice-pad" aria-label="Number controls">{DIGITS.map((digit) => {
+        <div className="number-pad practice-pad" role="group" aria-label="Number controls">{DIGITS.map((digit) => {
           const left = remaining(digit)
-          return <button key={digit} className={left ? '' : 'is-done'} onClick={() => usePractice.getState().place(digit)} disabled={controlsOff} aria-label={`Enter ${digit}`}><span>{digit}</span><small>{left ? `${left} LEFT` : 'DONE'}</small></button>
+          return <button key={digit} className={left ? '' : 'is-done'} onClick={() => usePractice.getState().place(digit)} disabled={controlsOff} aria-label={`${digit}, ${left ? `${left} left` : 'done'}`}><span>{digit}</span><small>{left ? `${left} LEFT` : 'DONE'}</small></button>
         })}{phone && <PadExtras disabled={controlsOff} pencil={s.pencil} erase={() => usePractice.getState().place(0)} toggleNotes={() => usePractice.getState().toggleNotes()} openTools={() => setTools(true)} toolsLabel="Tools: pause, undo, hint, new puzzle, restart and home" />}</div>
       </>}
 

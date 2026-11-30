@@ -4,7 +4,7 @@ import { ATTACK_ICON, BADGE_ICON } from './kit'
 
 /** Energy-cost blocks: one yellow square per energy point. */
 export function CostBlocks({ cost, label }: { cost: number; label?: string }) {
-  return <span className="cost-blocks" aria-label={label ?? `${cost} energy`} role="img">{Array.from({ length: cost }, (_, i) => <i key={i} />)}</span>
+  return <span className="cost-blocks" role="img" aria-label={label ?? `${cost} energy`}>{Array.from({ length: cost }, (_, i) => <i key={i} />)}</span>
 }
 
 type CardProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {

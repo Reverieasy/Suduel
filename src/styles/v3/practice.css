@@ -67,8 +67,8 @@
 .practice-pad button { min-height: 64px; box-shadow: none; margin: 0; }
 .practice-pad button span { font: 700 28px/1 var(--font-game); }
 .practice-pad button small { margin-top: 4px; font-size: 8px; }
-.practice-pad button.is-done span, .practice-pad button.is-done small { color: color-mix(in srgb, var(--muted) 45%, transparent); }
-.practice-pad button.is-done { background: var(--top); }
+.practice-pad button.is-done span, .practice-pad button.is-done small { color: var(--text-dim); }
+.practice-pad button.is-done { background: var(--top); border-style: dashed; }
 .practice-actions { display: flex; flex-wrap: wrap; gap: 14px; }
 .practice-actions .button { min-height: 52px; padding-inline: 30px; }
 

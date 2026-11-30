@@ -103,7 +103,7 @@ export function Landing() {
     <section className="arsenal container" aria-labelledby="arsenal-title">
       <header><div><span className="mono-label yellow">THE ARSENAL</span><h2 id="arsenal-title">FOUR WAYS TO<br />RUIN THEIR DAY.</h2></div><p>One energy pool for all four, with a {seconds(rules.cooldownMs)}s shared cooldown between attacks. Spend early to stall a fast opener, or bank it for a late swing.</p></header>
       <ul>{SKILLS.map((k) => <li key={k} className={`arsenal-card attack-${k}`}>
-        <span className="arsenal-pips" aria-label={`${rules.skills[k].cost} energy`}>{Array.from({ length: rules.skills[k].cost }, (_, j) => <i key={j} />)}</span>
+        <span className="arsenal-pips" role="img" aria-label={`${rules.skills[k].cost} energy`}>{Array.from({ length: rules.skills[k].cost }, (_, j) => <i key={j} />)}</span>
         <img src={`/v3/arsenal-${k}.svg`} width="96" height="96" alt="" />
         <div><span className="mono-label">{ARSENAL[k].kicker}</span><h3>{k.toUpperCase()}</h3><p>{ARSENAL[k].text}</p></div>
       </li>)}</ul>

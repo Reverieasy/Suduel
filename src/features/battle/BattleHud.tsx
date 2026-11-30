@@ -57,7 +57,7 @@ export function EnergyStack({ snapshot: s, userId }: { snapshot: RoomSnapshot; u
     <span className="mono-label">ENERGY</span>
     <div className="energy-cells" aria-hidden="true">{Array.from({ length: rules.maxEnergy }, (_, i) => rules.maxEnergy - 1 - i).map((i) => <i key={i} className={i < state.energy ? 'charged' : ''} />)}</div>
     {localGains.map((pulse) => <span className="energy-transfer" key={pulse.id} aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} style={{ '--particle': i } as CSSProperties} />)}</span>)}
-    <strong aria-label="Your energy">{state.energy} / {rules.maxEnergy}</strong>
+    <strong role="meter" aria-valuemin={0} aria-valuemax={rules.maxEnergy} aria-valuenow={state.energy} aria-label="Your energy">{state.energy} / {rules.maxEnergy}</strong>
     <small>ROW +{rules.rewards.row} · COL +{rules.rewards.column} · BOX +{rules.rewards.box}</small>
   </div>
 }

@@ -47,7 +47,8 @@
 .composer-v3 { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; }
 .composer-v3 .player-avatar { border-radius: 2px; box-shadow: none; }
 .composer-v3 input { min-height: 44px; padding: 0 14px; background: var(--bg); border: 2px solid transparent; border-radius: 2px; color: var(--white); font: 400 15px var(--font-sans); }
-.composer-v3 input:focus { outline: none; border-color: var(--blue); }
+.composer-v3 input:focus { border-color: var(--blue); }
+.composer-v3 input:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .composer-v3 .button { margin-bottom: 5px; }
 .wall-post { display: grid; gap: 16px; padding: 20px 20px 16px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; }
 .wall-post header { display: flex; align-items: center; gap: 12px; }

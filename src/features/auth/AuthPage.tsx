@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, X } from 'lucide-react'
@@ -24,10 +24,10 @@ const STRENGTH = ['WEAK', 'WEAK', 'FAIR', 'GOOD', 'STRONG']
 function strength(p: string) { return [p.length >= 10, /[a-z]/.test(p), /[A-Z]/.test(p), /[0-9]/.test(p)].filter(Boolean).length }
 const mask = (email: string) => email.replace(/^(.{0,2})[^@]*(@.*)$/, (_, a: string, b: string) => `${a}•••${b}`)
 
-function PasswordInput({ id, name, label, value, onChange, autoComplete, minLength, describedBy }: { id: string; name: string; label: string; value: string; onChange: (v: string) => void; autoComplete: string; minLength: number; describedBy?: string }) {
+function PasswordInput({ id, name, label, value, onChange, autoComplete, minLength, describedBy, invalid }: { id: string; name: string; label: string; value: string; onChange: (v: string) => void; autoComplete: string; minLength: number; describedBy?: string; invalid?: boolean }) {
   const [shown, setShown] = useState(false)
   return <div className="field"><label htmlFor={id}>{label}</label><div className="password-wrap">
-    <input id={id} name={name} type={shown ? 'text' : 'password'} required minLength={minLength} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} aria-describedby={describedBy} />
+    <input id={id} name={name} type={shown ? 'text' : 'password'} required minLength={minLength} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} aria-invalid={invalid || undefined} aria-describedby={[describedBy, invalid ? 'auth-error' : ''].filter(Boolean).join(' ') || undefined} />
     <button type="button" className="reveal" onClick={() => setShown(!shown)} aria-label={`${shown ? 'Hide' : 'Show'} ${name === 'confirmation' ? 'confirmation' : 'password'}`} aria-controls={id} aria-pressed={shown}>{shown ? <EyeOff size={18} /> : <Eye size={18} />}</button>
   </div></div>
 }
@@ -45,17 +45,25 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
+  // Group E: which field the current error belongs to; focus moves to it (or to the error alert) after each failed submit.
+  const [errorField, setErrorField] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => { if (!attempt) return; const target = document.getElementById(errorField ?? 'auth-error'); target?.focus() }, [attempt, errorField])
+  const fail = (message: string, field: string | null = null) => { setError(message); setErrorField(field); setAttempt((n) => n + 1) }
   if (session?.user.email_confirmed_at && !loading && mode === 'login') return <Navigate replace to={next} />
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     const username = String(fields.get('username') ?? '').trim()
-    setError(null); setMessage(null); setUsernameError(null)
+    setError(null); setMessage(null); setUsernameError(null); setErrorField(null)
     if (mode === 'register') {
       const invalid = registrationError(username, email.trim(), password, confirmation)
-      if (invalid) { setError(invalid); return }
+      if (invalid) { fail(invalid, !/^[A-Za-z0-9_]{3,20}$/.test(username) ? 'username' : !/^[^s@]+@[^s@]+.[^s@]+$/.test(email.trim()) ? 'email' : password !== confirmation && password.length >= 10 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /[0-9]/.test(password) ? 'confirmation' : 'password'); return }
     }
-    if (mode === 'reset' && (password !== confirmation || password.length < 10 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password))) { setError('Use matching passwords with at least 10 characters, uppercase, lowercase and a number.'); return }
+    // Our own checks (noValidate) so every error is linked to its field and receives focus.
+    if ((mode === 'login' || mode === 'forgot') && !/^[^s@]+@[^s@]+.[^s@]+$/.test(email.trim())) { fail('Enter a valid email address.', 'email'); return }
+    if (mode === 'login' && !password) { fail('Enter your password.', 'password'); return }
+    if (mode === 'reset' && (password !== confirmation || password.length < 10 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password))) { fail('Use matching passwords with at least 10 characters, uppercase, lowercase and a number.', password.length >= 10 && password !== confirmation ? 'confirmation' : 'password'); return }
     setBusy(true)
     try {
       const client = requireBackend()
@@ -64,13 +72,13 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
         // suduel_username_status isn't in the generated types yet.
         const status = await (client as unknown as SupabaseClient).rpc('suduel_username_status', { p_username: username })
         if (!status.error) {
-          if (status.data === 'blocked') { setUsernameError('That username isn’t allowed.'); return }
-          if (status.data === 'taken') { setUsernameError('That username is taken. Please choose another.'); return }
-          if (status.data === 'invalid') { setUsernameError('Use 3–20 letters, numbers, or underscores.'); return }
+          if (status.data === 'blocked') { setUsernameError('That username isn’t allowed.'); setErrorField('username'); setAttempt((n) => n + 1); return }
+          if (status.data === 'taken') { setUsernameError('That username is taken. Please choose another.'); setErrorField('username'); setAttempt((n) => n + 1); return }
+          if (status.data === 'invalid') { setUsernameError('Use 3–20 letters, numbers, or underscores.'); setErrorField('username'); setAttempt((n) => n + 1); return }
         } else {
           const available = await client.rpc('suduel_username_available', { p_username: username })
           if (available.error) throw new Error('Could not check your username. Please try again.')
-          if (!available.data) { setUsernameError('That username is taken. Please choose another.'); return }
+          if (!available.data) { setUsernameError('That username is taken. Please choose another.'); setErrorField('username'); setAttempt((n) => n + 1); return }
         }
         const { error: signupError } = await client.auth.signUp({ email: email.trim(), password, options: { data: { username }, emailRedirectTo: appUrl(`/auth/callback?next=${encodeURIComponent(next)}`) } })
         if (signupError) {
@@ -92,7 +100,7 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
         useAuth.setState({ recovery: false })
         setMessage('Password updated. You can continue to game modes.')
       }
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Something went wrong. Please try again.') }
+    } catch (failure) { fail(failure instanceof Error ? failure.message : 'Something went wrong. Please try again.') }
     finally { setBusy(false) }
   }
   async function resend(address = email) {
@@ -120,13 +128,13 @@ export function AuthPage({ mode = 'login' }: { mode?: Mode }) {
       {mode === 'forgot' && <p className="auth-lede">Enter the email on your account and we’ll send a reset link.</p>}
       {!backendConfigured && <Alert tone="notice">Supabase is not configured. Guest practice remains available.</Alert>}
       {!resetAvailable && <Alert tone="notice">Open the reset link from your email first, or <Link to="/forgot-password">request a new link</Link>.</Alert>}
-      {error && <Alert>{error}</Alert>}
-      <form onSubmit={submit} noValidate={false}><fieldset disabled={busy || !backendConfigured || !resetAvailable} className="auth-fieldset">
-        {mode === 'register' && <div className={`field${usernameError ? ' field-error' : ''}`}><label htmlFor="username">USERNAME</label><input id="username" name="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" aria-describedby="username-hint" aria-invalid={usernameError ? true : undefined} onChange={() => setUsernameError(null)} /><small id="username-hint">{usernameError ?? '3–20 letters, numbers or underscores. Shown on leaderboards.'}</small></div>}
-        {mode !== 'reset' && <div className="field"><label htmlFor="email">EMAIL</label><input id="email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div>}
-        {mode !== 'forgot' && <PasswordInput id="password" name="password" label={mode === 'reset' ? 'NEW PASSWORD' : 'PASSWORD'} value={password} onChange={setPassword} minLength={mode === 'login' ? 1 : 10} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} describedBy={mode === 'register' ? 'password-strength' : undefined} />}
+      {error && <div id="auth-error" tabIndex={-1} className="auth-error"><Alert>{error}</Alert></div>}
+      <form onSubmit={submit} noValidate><fieldset disabled={busy || !backendConfigured || !resetAvailable} className="auth-fieldset">
+        {mode === 'register' && <div className={`field${usernameError ? ' field-error' : ''}`}><label htmlFor="username">USERNAME</label><input id="username" name="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" autoComplete="username" aria-describedby={errorField === 'username' && error ? 'username-hint auth-error' : 'username-hint'} aria-invalid={usernameError || errorField === 'username' ? true : undefined} onChange={() => setUsernameError(null)} /><small id="username-hint">{usernameError ?? '3–20 letters, numbers or underscores. Shown on leaderboards.'}</small></div>}
+        {mode !== 'reset' && <div className="field"><label htmlFor="email">EMAIL</label><input id="email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" aria-invalid={errorField === 'email' || undefined} aria-describedby={errorField === 'email' ? 'auth-error' : undefined} /></div>}
+        {mode !== 'forgot' && <PasswordInput invalid={errorField === 'password'} id="password" name="password" label={mode === 'reset' ? 'NEW PASSWORD' : 'PASSWORD'} value={password} onChange={setPassword} minLength={mode === 'login' ? 1 : 10} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} describedBy={mode === 'register' ? 'password-strength' : undefined} />}
         {mode === 'register' && <div className="strength" id="password-strength" aria-live="polite"><span className={`lvl-${level}`}>{[0, 1, 2, 3].map((i) => <i key={i} className={i < level ? 'on' : ''} />)}</span><small>{password ? STRENGTH[level] : '10+ · Aa · 0–9'}</small></div>}
-        {(mode === 'register' || mode === 'reset') && <PasswordInput id="confirmation" name="confirmation" label="CONFIRM PASSWORD" value={confirmation} onChange={setConfirmation} minLength={10} autoComplete="new-password" />}
+        {(mode === 'register' || mode === 'reset') && <PasswordInput invalid={errorField === 'confirmation'} id="confirmation" name="confirmation" label="CONFIRM PASSWORD" value={confirmation} onChange={setConfirmation} minLength={10} autoComplete="new-password" />}
         {mode === 'reset' && <ul className="password-checks">{[...CHECKS, ['Passwords match', () => !!confirmation && confirmation === password] as [string, (p: string) => boolean]].map(([label, ok]) => { const pass = ok(password); return <li key={label} className={pass ? 'ok' : ''}>{pass ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}{label}<span className="sr-only">{pass ? ' (met)' : ' (not met)'}</span></li> })}</ul>}
         {mode === 'login' && <div className="auth-row"><button type="button" className="text-button" disabled={busy || !backendConfigured} onClick={() => void resend()}>Resend confirmation</button><Link to="/forgot-password" className="text-button blue">Forgot password?</Link></div>}
         <button className="button button-gold auth-submit" type="submit">{busy ? 'PLEASE WAIT…' : SUBMIT[mode]}</button>

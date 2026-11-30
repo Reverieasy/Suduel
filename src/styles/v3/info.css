@@ -136,3 +136,13 @@
 .arsenal-table td:nth-child(2) { display: flex; align-items: center; gap: 0; }
 .arsenal-table td:nth-child(2) .cost-blocks { width: 130px; }
 .arsenal-table td:nth-child(2) .cost-label { margin-left: 0; }
+
+/* Group E: keyboard shortcuts on How to Play */
+.keys-table { display: grid; gap: 14px; padding: 24px; background: var(--panel); border: 2px solid var(--edge); border-radius: 4px; }
+.keys-table > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.keys-table h2 { margin: 0; font: 400 22px var(--font-arcade); color: var(--white); }
+.keys-table dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 0; }
+.keys-table dl > div { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; background: var(--panel2); }
+.keys-table kbd { display: inline-block; min-width: 36px; padding: 4px 8px; border: 2px solid var(--edge-control); border-radius: 2px; background: var(--bg); font: 700 13px var(--font-game); color: var(--yellow); text-align: center; }
+.keys-table dd { margin: 0; font: 500 14px var(--font-sans); color: var(--white); }
+.keys-table p { margin: 0; font: 400 13px var(--font-sans); color: var(--muted); }

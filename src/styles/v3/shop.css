@@ -24,7 +24,7 @@
 .shop-filter { display: flex; gap: 4px; }
 .shop-filter button { min-height: 44px; padding: 0 16px; border: 0; background: var(--panel); font: 700 10px var(--font-mono); letter-spacing: .12em; color: var(--muted); cursor: pointer; }
 .shop-filter button.is-on { background: var(--white); color: var(--bg); }
-.shop-filter button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.shop-filter button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .shop-card { --card-tone: var(--edge); display: grid; gap: 14px; padding: 20px; background: var(--panel); border: 3px solid var(--card-tone); border-radius: 4px; box-shadow: 8px 8px 0 color-mix(in srgb, var(--card-tone) 45%, var(--ink)); }
@@ -39,7 +39,7 @@
 .shop-titles { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .shop-titles li { display: flex; align-items: center; gap: 18px; padding: 14px 18px; background: var(--panel); border: 2px solid var(--edge); border-radius: 4px; }
 .title-chip { --title-color: var(--blue); padding: 8px 12px; border: 2px solid var(--title-color); color: var(--title-color); font: 400 16px var(--font-arcade); letter-spacing: .03em; text-decoration: none; }
-.title-chip:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.title-chip:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .shop-featured { grid-template-columns: 1fr; padding: 28px 24px; }

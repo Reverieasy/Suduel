@@ -21,11 +21,11 @@ function Tier({ rank, size = 30 }: { rank: Rank; size?: number }) {
 function Movement({ move }: { move?: { now: number; then: number } }) {
   if (!move) return <span className="lb-move" aria-hidden="true">–</span>
   const d = move.then - move.now
-  return d > 0 ? <span className="lb-move up" aria-label={`Up ${d}`}>▲{d}</span> : d < 0 ? <span className="lb-move down" aria-label={`Down ${-d}`}>▼{-d}</span> : <span className="lb-move" aria-label="No change">–</span>
+  return d > 0 ? <span className="lb-move up" role="img" aria-label={`Up ${d}`}>▲{d}</span> : d < 0 ? <span className="lb-move down" role="img" aria-label={`Down ${-d}`}>▼{-d}</span> : <span className="lb-move" role="img" aria-label="No change">–</span>
 }
 function Form({ results }: { results?: FormResult[] }) {
   if (!results) return <span className="lb-form" aria-hidden="true" />
-  return <span className="lb-form" aria-label={`Last ${results.length}: ${results.join(' ')}`}>{Array.from({ length: 10 }, (_, i) => <i key={i} className={results[i] ? `f-${results[i]}` : ''} />)}</span>
+  return <span className="lb-form" role="img" aria-label={`Last ${results.length}: ${results.join(' ')}`}>{Array.from({ length: 10 }, (_, i) => <i key={i} className={results[i] ? `f-${results[i]}` : ''} />)}</span>
 }
 
 /** V3 / 09 Hall of Fame: podium, ladder with movement and last-10 form, Grandmaster line, your standing, climbers. */

@@ -164,3 +164,23 @@ All UI hex colours in `src/styles` were replaced (155 automatically, 6 by hand).
 - `RankEmblem.tsx`: SVG artwork colours for the tier emblems.
 
 `src/styles/styleRules.test.ts` fails the unit tests if a blurred shadow, `blur()`/`drop-shadow()` or a hex colour appears outside those places.
+
+## Phase 5 group E: accessibility (done 2026-11-30)
+
+- **axe** (`tests/a11y.spec.ts`): 19 public/room/effect views plus 9 signed-in pages, each at 390 and 1440. The test fails on serious or critical issues. All pass. With sample data, the signed-in pages were also clean in a one-off run.
+- **Contrast tokens:**
+  - `--blue-fill` #0a72c2 (white 4.71:1) and `--red-fill` #d42235 (4.85:1) for fills that carry white text: buttons, avatars, chat bubbles, intermission CTAs.
+  - `--red-text` #ff6b79 for red text on red tints (5.3:1).
+  - `--edge-control` #5b7799 for control borders (≥3:1 on bg/panel/panel2).
+  - `--text-dim` #7a8ea8 for DONE keys (≥4.6:1).
+  - Muted text on panel/panel2 already passes (7.0/6.5:1).
+- **Focus:** one ring everywhere, a hard 2px yellow outline with a 2px offset, `:focus-visible` only. Board cells use an inset ring.
+- **Keyboard:** arrows, 1–9, N, Backspace/Delete, Q/W/E/R and Esc are listed in a new Keyboard section on How to Play. Game keys stay off while typing or while a dialog is open.
+- **Dialogs:** native `<dialog>` modals and sheets trap focus, close on Esc and return focus. The chat panel traps Tab itself. Leave and Forfeit still confirm.
+- **Screen readers:**
+  - Cells read "Row 3, column 5, empty / 7". Pad keys read "5, 2 left" / "5, done", and the notes key "Notes, on".
+  - Attacks landing on you and the match result are assertive. Everything else (your casts, mistakes, energy, round result, chat) is polite.
+  - Value summaries use `role="img"`, pads `role="group"`, and the energy readouts are meters.
+- **Tap targets:** every link and control is at least 44px at 390, including the sheet close buttons, chat send, title chips, auth links and footer links. The **one exception is board cells (39px at 390)**: nine cells plus borders can't reach 44px inside a 390px screen. They pass the 24px WCAG 2.5.8 minimum.
+- **Reduced motion:** a global net makes every animation and transition instant: scramble glitch, freeze frame, entrances, toast slides.
+- **Forms:** auth fields have real labels. Forms use our own checks (`noValidate`): the failing field gets `aria-invalid` and `aria-describedby="auth-error"`, and receives focus. Errors that aren't tied to a field focus the alert. The chat textarea is linked to its error.

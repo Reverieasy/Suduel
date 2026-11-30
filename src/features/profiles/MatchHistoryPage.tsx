@@ -47,7 +47,7 @@ export default function MatchHistoryPage() {
     </header>
     {error && <Alert>{error}</Alert>}
     {history.length ? <ol className="history-list">{history.map((h) => <li key={h.id} className={`res-${h.result}`}>
-      <span className="res-block" aria-label={h.result === 'W' ? 'Win' : h.result === 'L' ? 'Loss' : 'Draw'}>{h.result}</span>
+      <span className="res-block" role="img" aria-label={h.result === 'W' ? 'Win' : h.result === 'L' ? 'Loss' : 'Draw'}>{h.result}</span>
       {h.opponent ? <Avatar name={h.opponent.username} url={h.opponent.avatar_url} tone="red" size={40} /> : <span className="avatar-gap" />}
       <div className="history-who">{h.opponent ? <Link to={`/players/${encodeURIComponent(h.opponent.username)}`}>vs {h.opponent.username.toUpperCase()}</Link> : <strong>vs RIVAL</strong>}<small>{when(h.completedAt)}</small></div>
       <div><span>MODE</span><strong>{h.ranked ? 'RANKED' : h.kind === 'battle' ? 'BATTLE' : 'CLASSIC RACE'}</strong></div>

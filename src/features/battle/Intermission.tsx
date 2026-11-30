@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { RoomSnapshot } from '../multiplayer/types'
 import { audioManager } from '../audio/manager'
+import { useAnnouncement } from '../../lib/useAnnouncement'
 import '../../styles/v3/results.css'
 
 /** Series score card used by intermissions (frames 57–61): names, round wins and best-of-3 pips. */
@@ -8,7 +9,7 @@ export function SeriesScore({ snapshot: s, userId }: { snapshot: RoomSnapshot; u
   const me = s.players.find((p) => p.user_id === userId), rival = s.players.find((p) => p.user_id !== userId)
   const mine = s.battle?.score.find((p) => p.user_id === userId)?.rounds_won ?? 0, theirs = s.battle?.score.find((p) => p.user_id !== userId)?.rounds_won ?? 0
   const pips = [...Array(mine).fill('blue'), ...Array(theirs).fill('red')].concat(Array(3).fill('')).slice(0, 3)
-  return <div className="series-score" aria-label={`Series score. You ${mine}, ${rival?.username ?? 'rival'} ${theirs}. Best of 3.`}>
+  return <div className="series-score" role="img" aria-label={`Series score. You ${mine}, ${rival?.username ?? 'rival'} ${theirs}. Best of 3.`}>
     <div className="blue"><span>{me?.username.toUpperCase()}</span><strong>{mine}</strong></div>
     <div className="series-pips" aria-hidden="true"><small>BEST OF 3</small><span>{pips.map((tone, i) => <i key={i} className={tone} />)}</span></div>
     <div className="red"><span>{rival?.username.toUpperCase()}</span><strong>{theirs}</strong></div>
@@ -32,7 +33,8 @@ export function Intermission({ snapshot: s, userId, busy, command, start }: { sn
     ? draw ? 'The clock ran out with equal confirmed progress. The round replays with a fresh grid.' : `The clock ran out before either grid was finished. ${winnerName} had more correct cells and ${won ? 'take' : 'takes'} the round.`
     : draw ? 'Dead even. The round replays with a fresh grid.'
       : won ? `You filled the grid first.${tied ? ' It all comes down to round 3.' : ''}` : `${rival} finished first.${tied ? ' It all comes down to round 3.' : ''}`
-  return <section className={`intermission-v3 tone-${tone}`}>
+  const spoken = useAnnouncement(`${title} ${sub}`)
+  return <section className={`intermission-v3 tone-${tone}`}><p className="sr-only" aria-live="polite" aria-atomic="true">{spoken}</p>
     <span className="mono-label">{kicker}</span>
     <h2 className="big-title">{title}</h2>
     <p className="intermission-sub">{sub}</p>

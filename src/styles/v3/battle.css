@@ -92,7 +92,7 @@
 .bv3 .battle-local-controls .number-pad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .bv3 .battle-local-controls .number-pad button { min-height: 64px; padding: 4px 0; font: 700 26px/1 var(--font-game); }
 .bv3 .number-pad button small { margin-top: 4px; font: 700 8px var(--font-mono); letter-spacing: .04em; color: var(--muted); }
-.bv3 .number-pad button.is-done { background: var(--top); color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.bv3 .number-pad button.is-done { background: var(--top); color: var(--text-dim); border-style: dashed; }
 .dock-sep { width: 2px; height: 48px; margin-top: 8px; background: var(--edge); }
 .bv3 .battle-utilities { display: flex; gap: 8px; }
 .bv3 .battle-utilities button { display: grid; justify-items: center; align-content: center; gap: 6px; width: 68px; height: 64px; padding: 0; background: var(--panel2); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); font: 700 8px var(--font-mono); letter-spacing: .08em; }
@@ -230,7 +230,7 @@
 @media (prefers-reduced-motion: no-preference) { :root:not([data-reduced-motion=true]) .bv3 .local-battle-panel .row-praise-card { rotate: -4deg; } }
 /* Rival: compact red tag pinned to the top of their board. */
 .bv3 .is-rival.row-celebration { place-items: start center; }
-.bv3 .is-rival .row-praise-card { flex-direction: row; align-items: center; gap: 10px; margin-top: -14px; padding: 6px 12px; border: 0; background: var(--red); box-shadow: 4px 4px 0 var(--red-deep); }
+.bv3 .is-rival .row-praise-card { flex-direction: row; align-items: center; gap: 10px; margin-top: -14px; padding: 6px 12px; border: 0; background: var(--red-fill); box-shadow: 4px 4px 0 var(--red-deep); }
 .bv3 .is-rival .row-praise-card strong { color: var(--white); font-size: clamp(13px, 4cqw, 20px); text-shadow: none; }
 .bv3 .is-rival .row-praise-sub { padding-left: 10px; border-left: 2px solid var(--white); }
 .bv3 .is-rival .row-praise-label, .bv3 .is-rival .row-praise-energy { color: var(--white); }
@@ -314,7 +314,7 @@
   .bv3 .pad-tools span { font: 700 22px var(--font-game); }
   .bv3 .pad-key.is-on { border-color: var(--yellow); color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, var(--panel2)); }
   .bv3 .pad-key:disabled { opacity: .45; cursor: not-allowed; }
-  .bv3 .pad-key:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .bv3 .pad-key:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
   .bv3 .number-pad button[data-left]::after { margin-top: 1px; font-size: 7px; }
   .bv3 .attacks-dock.battle-toolbar { grid-column: 1; }
   .attack-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }

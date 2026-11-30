@@ -52,7 +52,7 @@ export function Lobby({ snapshot: s, userId, now, busy, command, start, leave }:
   return <div className="lobby-v3">
     <section className="lobby-code" aria-label="Room code">
       <span className="mono-label yellow">{ranked ? 'RANKED MATCH · AUTO START' : 'ROOM CODE · SHARE IT'}</span>
-      <div className="code-tiles" aria-label={`Room code ${code}`}>{code.split('').map((ch, i) => <span key={i} className={i >= code.length / 2 ? 'hot' : ''} aria-hidden="true">{ch}</span>)}</div>
+      <div className="code-tiles" role="img" aria-label={`Room code ${code}`}>{code.split('').map((ch, i) => <span key={i} className={i >= code.length / 2 ? 'hot' : ''} aria-hidden="true">{ch}</span>)}</div>
       <div className="invite-row">
         <button className="invite-copy" onClick={() => void copy()}>{copyState === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copyState === 'copied' ? 'COPIED!' : copyState === 'failed' ? 'SELECT AND COPY THE LINK' : 'COPY INVITE LINK'}</button>
         <input className="invite-link" aria-label="Invitation link" readOnly value={link} onFocus={(e) => e.currentTarget.select()} />

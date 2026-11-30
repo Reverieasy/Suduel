@@ -21,7 +21,7 @@ test('Leaderboard uses account names and opens the selected player from the obje
     await expect(page.getByRole('heading',{level:1})).toHaveText(account.display_name)
     await expect(page.locator('.profile-handle')).toHaveText(`@${account.username}`)
     await expect(page.getByText('Player not found.',{exact:true})).toHaveCount(0)
-    await page.getByRole('link',{name:'LEADERBOARD',exact:true}).click()
+    await page.getByRole('link',{name:'BACK TO LEADERBOARD',exact:true}).click()
   }
   await page.setViewportSize({width:390,height:844})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)

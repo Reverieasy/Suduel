@@ -1,0 +1,128 @@
+/* V3 / 09 LEADERBOARD · HALL OF FAME and M / 11. */
+.hall { position: relative; overflow-x: clip; display: grid; gap: 32px; width: min(1200px, calc(100% - 32px)); margin: 44px auto 80px; }
+.hall-ghost { position: absolute; z-index: -1; right: -40px; top: -10px; font: 400 260px/1 var(--font-arcade); color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--edge) 60%, transparent); pointer-events: none; user-select: none; }
+.hall-head { display: grid; gap: 8px; }
+.hall-head h1 { font: 400 56px/1 var(--font-arcade); color: var(--white); }
+
+/* Podium */
+.podium { display: flex; justify-content: center; align-items: flex-end; gap: 24px; margin: 24px 0 8px; padding: 0; list-style: none; }
+.podium li { width: 264px; }
+.podium a { position: relative; display: grid; justify-items: start; gap: 10px; padding: 18px 18px 22px; overflow: hidden; border: 3px solid var(--pod); border-radius: 2px; box-shadow: 10px 10px 0 0 var(--pod-deep); background: linear-gradient(180deg, color-mix(in srgb, var(--pod) 30%, var(--panel)) 0%, var(--panel) 55%); color: var(--white); }
+.podium a:hover { filter: brightness(1.08); }
+.podium-1 { --pod: var(--yellow); --pod-deep: var(--yellow-deep); }
+.podium-2 { --pod: var(--rank-silver); --pod-deep: color-mix(in srgb, var(--bg) 45%, var(--muted)); }
+.podium-3 { --pod: var(--orange); --pod-deep: color-mix(in srgb, var(--orange) 50%, var(--ink)); }
+.podium-1 { width: 264px; } .podium-1 a { min-height: 400px; } .podium-2 a { min-height: 330px; } .podium-3 a { min-height: 300px; }
+.podium-n { position: absolute; right: 12px; top: 0; font: 400 150px/1 var(--font-arcade); color: transparent; -webkit-text-stroke: 3px color-mix(in srgb, var(--pod) 70%, transparent); pointer-events: none; }
+.podium-crown { position: absolute; left: 50%; top: -2px; display: flex; gap: 6px; transform: translateX(-50%); }
+.podium-crown i { width: 22px; height: 18px; background: var(--yellow); }
+.podium-crown i:nth-child(2) { height: 24px; background: color-mix(in srgb, var(--white) 70%, var(--yellow)); }
+.podium .rank-emblem { position: relative; }
+.podium-name { display: flex; align-items: center; gap: 10px; }
+.podium-name .player-avatar { border-radius: 2px; box-shadow: none; }
+.podium-name b { font: 400 22px var(--font-arcade); letter-spacing: .02em; }
+.podium-1 .podium-name b { font-size: 26px; }
+.podium-handle { margin-top: -8px; font: 500 10px var(--font-mono); color: var(--muted); }
+.podium strong { font: 700 34px/1 var(--font-game); color: var(--pod); }
+.podium-1 strong { font-size: 44px; }
+.podium small { font: 700 10px var(--font-mono); letter-spacing: .08em; color: var(--muted); }
+
+/* Table + standing */
+.hall-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 40px; }
+.hall-body:not(:has(.lb-table)) { grid-template-columns: 340px; justify-content: end; }
+.hall-side { display: grid; gap: 20px; }
+.lb-table ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lb-row { display: grid; grid-template-columns: 44px 34px minmax(0, 1fr) 104px 108px 52px 76px; align-items: center; gap: 14px; min-height: 52px; padding: 8px 18px; background: var(--panel); color: var(--white); }
+a.lb-row:hover { background: var(--panel2); }
+.lb-row.is-me { background: var(--blue); color: var(--bg); }
+.lb-row.is-me small, .lb-row.is-me .lb-tier span, .lb-row.is-me .lb-win, .lb-row.is-me .lb-rank { color: var(--bg); }
+.lb-head { min-height: 0; padding-block: 0 10px; background: none; font: 700 9px var(--font-mono); letter-spacing: .14em; color: var(--muted); }
+.lb-head span:last-child, .lb-rating { text-align: right; }
+.lb-rank { font: 700 18px var(--font-game); color: var(--yellow); }
+.lb-player { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lb-player .player-avatar { border-radius: 2px; box-shadow: none; font-size: 12px; }
+.lb-player > span { display: grid; min-width: 0; }
+.lb-player b { font: 400 16px var(--font-arcade); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-player small { font: 500 9px var(--font-mono); letter-spacing: .06em; color: var(--blue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-tier { display: flex; align-items: center; gap: 6px; }
+.lb-tier .rank-emblem { width: 30px; height: auto; flex-shrink: 0; }
+.lb-tier span { font: 700 9px var(--font-mono); letter-spacing: .08em; color: var(--muted); }
+.lb-win { font: 600 14px var(--font-game); color: var(--white); }
+.lb-rating { font: 700 20px var(--font-game); }
+.lb-more { margin-top: 16px; }
+.standing { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 18px; padding: 22px; background: var(--panel); border: 3px solid var(--blue); border-radius: 2px; }
+.standing strong { display: block; margin-top: 4px; font: 400 40px/1 var(--font-arcade); color: var(--white); }
+.standing-rating { display: block; margin-top: 6px; font: 700 10px var(--font-mono); letter-spacing: .08em; color: var(--muted); }
+.standing p { grid-column: 1 / -1; font: 400 14px var(--font-sans); color: var(--white); }
+
+/* Movement, last-10 form, Grandmaster line, climbers, cutoff (Phase 4) */
+.lb-move { font: 700 10px var(--font-mono); color: var(--muted); }
+.lb-move.up { color: var(--green); } .lb-move.down { color: var(--red); }
+.lb-row.is-me .lb-move { color: var(--bg); }
+.lb-form { display: flex; gap: 2px; }
+.lb-form i { width: 8px; height: 12px; background: color-mix(in srgb, var(--edge) 70%, transparent); }
+.lb-form i.f-W { background: var(--green); } .lb-form i.f-L { background: var(--red); } .lb-form i.f-D { background: var(--muted); }
+.lb-row.is-me .lb-form i.f-W, .lb-row.is-me .lb-form i.f-L { background: var(--bg); }
+.gm-line { display: flex; align-items: center; gap: 12px; margin: 10px 0; font: 700 10px var(--font-mono); letter-spacing: .14em; color: var(--red); }
+.gm-line::before, .gm-line::after { content: ''; flex: 1; height: 3px; background: var(--red); }
+.standing-move { display: block; margin-top: 6px; font: 600 14px var(--font-sans); }
+.standing-move.up { color: var(--green); } .standing-move.down { color: var(--red); }
+.standing-bar { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+.standing-bar i { height: 8px; background: color-mix(in srgb, var(--edge) 70%, transparent); }
+.standing-bar i.on { background: var(--blue); }
+.standing-placing { grid-template-columns: 1fr; }
+.climbers { padding: 20px 22px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; }
+.climbers h2 { margin: 0 0 12px; font: 400 16px var(--font-arcade); color: var(--white); }
+.climbers ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.climbers li { display: grid; grid-template-columns: 16px 1fr auto 44px; align-items: center; gap: 10px; }
+.climbers b { font: 400 15px var(--font-arcade); color: var(--white); }
+.climb-gain { font: 700 14px var(--font-game); color: var(--green); }
+.climb-pos { font: 700 10px var(--font-mono); color: var(--muted); text-align: right; }
+.gm-cutoff { display: grid; gap: 6px; padding: 20px 22px; border: 2px dashed var(--red); background: color-mix(in srgb, var(--red) 6%, var(--bg)); border-radius: 2px; }
+.gm-cutoff strong { font: 400 32px var(--font-arcade); color: var(--white); }
+.gm-cutoff p { margin: 0; font: 400 13px/1.45 var(--font-sans); color: var(--muted); }
+
+@media (max-width: 1100px) {
+  .hall-body { grid-template-columns: 1fr; }
+  .hall-side { order: -1; }
+  .podium li, .podium-1 { width: auto; flex: 1; }
+}
+@media (max-width: 700px) {
+  .hall-ghost { font-size: 140px; right: -20px; }
+  .hall-head h1 { font-size: 38px; }
+  .podium { flex-direction: column; align-items: stretch; gap: 16px; }
+  .podium li { order: 0 !important; }
+  .podium a, .podium-1 a, .podium-2 a, .podium-3 a { min-height: 0; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; box-shadow: 6px 6px 0 0 var(--pod-deep); }
+  .podium .rank-emblem { grid-row: span 4; width: 64px; height: auto; }
+  .podium-n { font-size: 90px; }
+  .podium-crown { display: none; }
+  .lb-row { grid-template-columns: 34px 28px minmax(0, 1fr) 64px; gap: 8px; padding: 8px 12px; }
+  .lb-row .lb-tier, .lb-row .lb-win, .lb-row .lb-form, .lb-head span:nth-child(4), .lb-head span:nth-child(5), .lb-head span:nth-child(6) { display: none; }
+  .lb-rank { font-size: 15px; }
+  .lb-rating { font-size: 16px; }
+}
+/* Only "Season" until all-time, friends and region data exist. */
+.hall-tabs { display: flex; gap: 6px; margin-top: 18px; }
+.hall-tabs span { padding: 9px 14px; background: var(--white); color: var(--bg); font: 700 11px var(--font-mono); letter-spacing: .12em; border-radius: 2px; }
+
+/* M/11 phone: podium as three bars (2 · 1 · 3), table next, then standing / climbers / cutoff. */
+@media (max-width: 700px) {
+  .podium { flex-direction: row; align-items: flex-end; gap: 6px; }
+  .podium li { flex: 1; min-width: 0; }
+  .podium li:nth-child(1) { order: 2 !important; } .podium li:nth-child(2) { order: 1 !important; } .podium li:nth-child(3) { order: 3 !important; }
+  .podium a, .podium-1 a, .podium-2 a, .podium-3 a { display: grid; grid-template-columns: 1fr; justify-items: center; align-content: end; gap: 4px; min-height: 0; padding: 12px 6px; border: 0; box-shadow: none; text-align: center; color: var(--bg); }
+  .podium-1 a { background: var(--yellow); min-height: 190px; }
+  .podium-2 a { background: var(--blue); min-height: 150px; }
+  .podium-3 a { background: var(--red); min-height: 130px; }
+  .podium .rank-emblem, .podium-handle, .podium .tag, .podium small, .podium-crown { display: none; }
+  .podium-name { display: grid; justify-items: center; gap: 4px; order: -1; }
+  .podium-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--bg); }
+  .podium-name .player-avatar { --avatar-size: 34px !important; width: 34px; height: 34px; font-size: 13px; box-shadow: none; border: 2px solid var(--bg); }
+  .podium-n { position: static; font-size: 48px; line-height: 1; color: var(--bg); -webkit-text-stroke: 0; opacity: 1; }
+  .podium strong { font-size: 14px; color: var(--bg); }
+  .hall-side { order: 2; }
+  .hall-body { gap: 20px; }
+  .climbers, .gm-cutoff, .standing { padding: 16px; }
+  .gm-cutoff strong { font-size: 24px; }
+}
+@media (max-width: 700px) { .podium li .podium-name b { font-size: 11px; } }

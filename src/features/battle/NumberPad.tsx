@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useReducedMotion } from '../audio/useReducedMotion'
 
-export function NumberPad({ digits, disabled, place }: { digits: number[]; disabled: boolean; place: (digit: number) => void }) {
+/** V3 Num Keys: digit plus how many are left on your (displayed) board. */
+export function NumberPad({ digits, disabled, place, remaining }: { digits: number[]; disabled: boolean; place: (digit: number) => void; remaining?: Record<number, number> }) {
   const ref = useRef<HTMLDivElement>(null)
   const previous = useRef(new Map<number, DOMRect>())
   const reduced = useReducedMotion()
@@ -15,5 +16,5 @@ export function NumberPad({ digits, disabled, place }: { digits: number[]; disab
     })
     return () => { for (const animation of animations) animation.cancel() }
   }, [order, reduced])
-  return <div ref={ref} className="number-pad battle-number-pad" aria-label="Number controls">{digits.map((digit) => <button key={digit} data-digit={digit} disabled={disabled} onClick={() => place(digit)} aria-label={`Enter ${digit}`}>{digit}</button>)}</div>
+  return <div ref={ref} className="number-pad battle-number-pad" role="group" aria-label="Number controls">{digits.map((digit) => { const left = remaining?.[digit]; return <button key={digit} data-digit={digit} disabled={disabled} className={left === 0 ? 'is-done' : ''} data-left={left === undefined ? undefined : left ? `${left} LEFT` : 'DONE'} onClick={() => place(digit)} aria-label={left === undefined ? String(digit) : `${digit}, ${left ? `${left} left` : 'done'}`}>{digit}</button> })}</div>
 }

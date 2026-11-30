@@ -30,3 +30,6 @@ supabase/.branches
 *.njsproj
 *.sln
 *.sw?
+
+# local helper scripts
+.*.tmp.mjs

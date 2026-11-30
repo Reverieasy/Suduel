@@ -1,0 +1,96 @@
+/* V3 / 07 LOBBY, 54–56 ROOM STATES, M / 07. */
+.lobby-v3 { display: grid; gap: 48px; width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding-bottom: 140px; }
+.room-page:has(.lobby-v3) { padding-top: 32px; }
+.room-page:has(.lobby-v3) .room-connection { justify-content: center; }
+
+.lobby-code { display: grid; justify-items: center; gap: 14px; }
+.lobby-code .mono-label { font-size: 10px; }
+.code-tiles { display: flex; gap: 10px; }
+.code-tiles span { display: grid; place-items: center; width: 76px; height: 92px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; font: 400 52px var(--font-arcade); color: var(--muted); }
+.code-tiles span.hot { border-color: var(--yellow); color: var(--yellow); }
+.code-tiles span:nth-child(4) { margin-right: 26px; position: relative; }
+.code-tiles span:nth-child(4)::after { content: ''; position: absolute; right: -24px; top: 30px; width: 18px; height: 5px; background: var(--edge); }
+.invite-row { display: flex; align-items: center; gap: 12px; max-width: 100%; }
+.invite-copy { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); font: 700 10px var(--font-mono); letter-spacing: .1em; white-space: nowrap; }
+.invite-copy:hover { border-color: var(--muted); }
+.lobby-v3 .invite-link { width: 280px; max-width: 100%; min-height: 40px; padding: 0 8px; background: none; border: 0; color: var(--muted); font: 500 11px var(--font-mono); }
+
+.lobby-slots { display: grid; grid-template-columns: minmax(0, 350px) auto minmax(0, 350px); justify-content: center; align-items: center; gap: 40px; }
+.lobby-vs { font: 400 48px var(--font-arcade); color: var(--edge); }
+.lobby-slot { display: grid; justify-items: center; gap: 12px; padding: 32px 28px 28px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; text-align: center; }
+.lobby-slot.is-you.is-ready { border-color: var(--green); box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--green) 45%, var(--ink-deep)); }
+.lobby-slot.is-rival { border-color: var(--red); }
+.lobby-slot .player-avatar { box-shadow: 6px 6px 0 0 var(--ink-deep); border-radius: 0; font-size: 36px; }
+.lobby-slot h2 { margin-top: 12px; font: 400 28px var(--font-arcade); color: var(--white); overflow-wrap: anywhere; }
+.lobby-slot h2 small { font-size: 14px; color: var(--muted); }
+.lobby-slot .mono-label { font-size: 9px; color: var(--muted); }
+.lobby-slot .mono-label .green { color: var(--green); } .lobby-slot .mono-label .yellow { color: var(--yellow); }
+.slot-empty { display: grid; place-items: center; width: 96px; height: 96px; border: 2px dashed var(--edge); font: 400 32px var(--font-arcade); color: var(--edge); }
+.ready-chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 6px; border-radius: 2px; font: 400 16px var(--font-arcade); letter-spacing: .04em; }
+.ready-chip.ready { background: var(--green); color: var(--bg); border: 2px solid var(--green); }
+.ready-chip.waiting { background: none; border: 2px dashed var(--edge); color: var(--yellow); }
+button.ready-chip.waiting { border-style: solid; border-color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, transparent); }
+button.ready-chip:hover:not(:disabled) { filter: brightness(1.1); }
+
+.lobby-settings { display: grid; gap: 4px; width: min(620px, 100%); margin: 0 auto; padding: 24px; background: var(--panel); border: 2px solid var(--yellow); border-radius: 2px; }
+.lobby-settings-actions { display: flex; gap: 12px; }
+.lobby-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; padding: 18px max(40px, calc((100vw - 1200px) / 2)); background: var(--top); border-top: 2px solid var(--edge); }
+.lobby-rules { display: grid; gap: 8px; }
+.lobby-rules .mono-label { font-size: 9px; color: var(--muted); }
+.lobby-rules > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lobby-rules .tag { font-weight: 500; }
+.edit-rules { padding: 6px 8px; border: 0; background: none; font-size: 10px; }
+.lobby-hint { justify-self: end; font: 400 13px var(--font-sans); color: var(--muted); }
+.lobby-actions { display: flex; gap: 12px; }
+.lobby-actions .button { margin-bottom: 5px; }
+
+/* Room states */
+.room-state { display: grid; place-items: center; min-height: calc(100dvh - 72px - 110px - 48px); padding: 48px 16px; }
+.state-card { --tone: var(--red); display: grid; justify-items: center; gap: 16px; width: min(600px, 100%); padding: 40px; text-align: center; background: var(--panel); border: 3px solid var(--tone); border-radius: 2px; box-shadow: 12px 12px 0 0 var(--ink-deep); }
+.state-card.tone-muted { --tone: var(--muted); }
+.state-icon { display: grid; place-items: center; width: 84px; height: 84px; background: var(--tone); color: var(--bg); box-shadow: 6px 6px 0 0 var(--ink-deep); }
+.state-card .mono-label { font-size: 10px; }
+.state-card h1 { font: 400 40px/1.1 var(--font-arcade); color: var(--white); }
+.state-card p { max-width: 460px; font: 400 15px/1.6 var(--font-sans); color: var(--muted); }
+.state-reasons { display: grid; gap: 6px; margin: 0; padding: 12px 18px; background: var(--bg); list-style: none; text-align: left; font: 400 14px var(--font-sans); color: var(--white); }
+.state-reasons li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; vertical-align: middle; background: var(--red); }
+.state-join { display: grid; gap: 18px; width: 100%; text-align: left; }
+.state-join .code-input { font-family: var(--font-mono); letter-spacing: .2em; text-transform: uppercase; }
+.state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+@media (max-width: 800px) {
+  .lobby-v3 { gap: 28px; padding-bottom: 210px; }
+  .code-tiles { gap: 5px; }
+  .code-tiles span { width: 36px; height: 48px; font-size: 26px; }
+  .code-tiles span:nth-child(4) { margin-right: 12px; }
+  .code-tiles span:nth-child(4)::after { right: -11px; top: 21px; width: 8px; height: 4px; }
+  .invite-row { flex-direction: column; }
+  .lobby-v3 .invite-link { text-align: center; }
+  .lobby-slots { grid-template-columns: 1fr; gap: 12px; }
+  .lobby-vs { justify-self: center; font-size: 28px; }
+  .lobby-slot { grid-template-columns: auto 1fr; justify-items: start; text-align: left; padding: 16px; column-gap: 16px; row-gap: 4px; }
+  .lobby-slot .player-avatar, .lobby-slot .slot-empty { grid-row: span 3; --avatar-size: 64px !important; width: 64px; height: 64px; font-size: 24px; }
+  .lobby-slot h2 { margin: 0; font-size: 20px; }
+  .lobby-slot .ready-chip { grid-column: 1 / -1; }
+  .lobby-bar { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px max(14px, env(safe-area-inset-bottom)); }
+  .lobby-hint { justify-self: start; }
+  .lobby-actions .button { flex: 1; }
+  .state-card { padding: 28px 18px; }
+  .state-card h1 { font-size: 30px; }
+  .state-actions .button { flex: 1 1 100%; }
+}
+body:has(.lobby-v3) .site-footer { padding-bottom: 150px; }
+
+/* M/07 phone lobby: compact player rows (avatar · name/status · ready chip), primary action on top. */
+@media (max-width: 739px) {
+  .lobby-v3 .invite-link { display: none; }
+  .lobby-slot { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; padding: 12px 14px; column-gap: 12px; row-gap: 2px; }
+  .lobby-slot .player-avatar, .lobby-slot .slot-empty { grid-row: 1 / span 2; --avatar-size: 56px !important; width: 56px; height: 56px; font-size: 20px; }
+  .lobby-slot h2 { grid-column: 2; justify-self: stretch; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+  .lobby-slot .mono-label { grid-column: 2; font-size: 9px; }
+  .lobby-slot .ready-chip { grid-column: 3; grid-row: 1 / span 2; width: auto; min-height: 44px; padding: 0 12px; font-size: 11px; }
+  .lobby-vs { font-size: 24px; }
+  .lobby-actions { flex-direction: column-reverse; gap: 8px; }
+  .lobby-actions .button { width: 100%; min-height: 52px; }
+  .lobby-hint { order: 3; font-size: 12px; }
+}

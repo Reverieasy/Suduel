@@ -1,5 +1,6 @@
 import { memo, useRef, type KeyboardEvent } from 'react'
 import { sameUnit } from './engine'
+import { gameKeysBlocked } from '../battle/hotkeys'
 
 interface Props {
   clues: number[]; values: number[]; notes: number[][]; selected: number; pencil: boolean
@@ -9,7 +10,7 @@ interface Props {
 export const SudokuGrid = memo(function SudokuGrid({ clues, values, notes, selected, pencil, invalid, hiddenCells, disabled = false, describedBy = 'board-help', onSelect, onPlace, onToggleNotes, onUndo }: Props) {
   const cells = useRef<(HTMLButtonElement | null)[]>([])
   function onKey(event: KeyboardEvent) {
-    if (disabled) return
+    if (disabled || gameKeysBlocked(event.nativeEvent)) return
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && onUndo) { event.preventDefault(); onUndo(); return }
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const arrows: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }

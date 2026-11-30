@@ -52,7 +52,8 @@ test('Fog smoke and ice frames stay visual, keep controls stable, and honor redu
 })
 
 test('Freeze disables entry only while valid; the same grid resumes without reset', async ({ page }) => {
-  await page.goto('/tests/fixtures/room-harness.html?view=freeze&ttl=1600')
+  // 3s freeze: long enough that page load can't outlast it before the blocked keypress (was flaky at 1.6s).
+  await page.goto('/tests/fixtures/room-harness.html?view=freeze&ttl=3000')
   const grid = page.getByRole('grid', { name: 'Sudoku puzzle', exact: true }), cell = grid.getByRole('button').nth(0)
   await expect(grid).toHaveAttribute('aria-disabled','true')
   await cell.focus(); await page.keyboard.press('1')
@@ -130,7 +131,9 @@ test('Audio decodes local assets after interaction, preferences persist, and mut
 })
 
 test('Timer urgency follows authoritative time and waits at zero for a server result', async ({ page }) => {
-  await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=30500')
+  // 2.5s of headroom before the 30s warning: the fixture clock starts at module load, and a slow
+  // dev-server render used to land after 30.5s, so "normal" was never observed (flaky on main).
+  await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=32500')
   await expect(page.locator('.race-clock')).toHaveClass(/timer-normal/)
   await expect(page.locator('.race-clock')).toHaveClass(/timer-warning/)
   await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=10500')
@@ -141,7 +144,7 @@ test('Timer urgency follows authoritative time and waits at zero for a server re
   await page.goto('/tests/fixtures/room-harness.html?view=battle&remaining=100')
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true })).toHaveAttribute('aria-disabled','true')
   await expect(page.locator('.race-clock')).toContainText('SERVER IS CONFIRMING')
-  await expect(page.getByRole('heading', { name: 'YOU WIN!' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'YOU WIN.' })).toHaveCount(0)
 })
 
 test('Room confirmation submits the current match ID and renders the authoritative series winner', async ({ page }) => {
@@ -167,6 +170,8 @@ test('Room confirmation submits the current match ID and renders the authoritati
   await page.goto('/tests/fixtures/room-harness.html?view=room-page')
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  // Phones keep match options in the pad's tools sheet (M/05).
+  await page.getByRole('button', { name: /^Tools:/ }).click()
   await page.getByRole('button', { name: 'Match menu', exact: true }).click()
   await page.getByRole('button', { name: 'SKILL GUIDE', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('ATTACK ARSENAL')
@@ -176,9 +181,10 @@ test('Room confirmation submits the current match ID and renders the authoritati
   await page.keyboard.press('9')
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true }).locator('.invalid')).toHaveCount(1)
   await expect(page.getByRole('grid', { name: 'Sudoku puzzle', exact: true }).locator('.invalid')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Tools:/ }).click()
   await page.getByRole('button', { name: 'Leave Battle series', exact: true }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'FORFEIT', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'NEXT TIME IS YOURS.' })).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'FORFEIT SERIES', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'SERIES CONCEDED.' })).toBeVisible()
   expect(forfeited).toMatchObject({ code: 'A1B2C3D4', match_id: expect.any(String) })
   expect(forfeited!.match_id).toBe(current!.match!.id)
 })

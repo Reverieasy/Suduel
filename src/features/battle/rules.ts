@@ -49,3 +49,6 @@ export function timerPhase(remainingMs: number): 'normal' | 'warning' | 'danger'
   if (remainingMs <= 10000) return 'danger'
   return remainingMs <= 30000 ? 'warning' : 'normal'
 }
+
+/** Opponent disconnect grace. Mirrors the server's `interval '45 seconds'`; the match clock keeps running. */
+export const DISCONNECT_GRACE_MS = 45000

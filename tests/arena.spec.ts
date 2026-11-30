@@ -18,7 +18,8 @@ async function roomFixture(page: Page) {
   return {
     mutate: (fn: (s: RoomSnapshot) => void) => { fn(state); state.cursor++ },
     respond: (fn: typeof response) => { response = fn },
-    resync: () => page.getByRole('button', { name: 'Resync boards' }).click(),
+    // On phones (M/05) Resync lives in the pad's tools sheet.
+    resync: async () => { if (!(await page.getByRole('button', { name: 'Resync boards' }).isVisible())) await page.getByRole('button', { name: /^Tools:/ }).click(); await page.getByRole('button', { name: 'Resync boards' }).click() },
   }
 }
 
@@ -34,12 +35,14 @@ for (const [width,height] of [[1920,1080],[1600,900],[1440,900],[1366,768],[768,
       const a=await own.boundingBox(), b=await rival.boundingBox()
       expect(clock!.x).toBeGreaterThan(a!.x+a!.width)
       expect(clock!.x+clock!.width).toBeLessThan(b!.x)
-      expect(Math.abs(a!.width-b!.width)).toBeLessThan(1)
+      // V3: your board is at least as large as the rival board (design 02).
+      expect(a!.width).toBeGreaterThanOrEqual(b!.width-1)
       expect(a!.width).toBeGreaterThan(width>=1300?300:230)
     } else {
-      await expect(rival).toBeHidden()
-      await page.getByRole('button',{name:/RIVAL GRID/}).click(); await expect(rival).toBeVisible(); await expect(own).toBeHidden()
-      await page.getByRole('button',{name:/YOUR GRID/}).click()
+      // M/05: no board switch; the rival board is a thumbnail in the strip above yours.
+      await expect(rival).toBeVisible(); await expect(page.getByRole('button',{name:/RIVAL GRID/})).toHaveCount(0)
+      const a=await own.boundingBox(), b=await rival.boundingBox()
+      expect(b!.y+b!.height).toBeLessThanOrEqual(a!.y); expect(b!.width).toBeLessThan(a!.width/3)
     }
     for(const skill of ['fog','freeze','scramble','shield']) {
       const box=await page.getByRole('button',{name:new RegExp(`^Cast ${skill}\\.`)}).boundingBox()
@@ -190,7 +193,7 @@ test('Board Scramble maps both actual grids, input, notes and reconnect without 
   await expect(rival.getByRole('gridcell').nth(1)).toHaveText('2')
   await expect(rival.getByRole('gridcell').nth(0)).toHaveText('1')
   expect(await page.locator('.number-pad button').allTextContents()).toEqual(['1','2','3','4','5','6','7','8','9'])
-  await page.getByRole('button',{name:'Enter 2',exact:true}).click()
+  await page.getByRole('button',{name:/^2(,|$)/}).click()
   await expect(own.getByRole('button').nth(0)).toHaveText('2')
   await expect(page.getByRole('meter',{name:'Your mistake pressure'})).toHaveAttribute('aria-valuenow','0')
   await own.getByRole('button').nth(0).focus(); await page.keyboard.press('Delete')

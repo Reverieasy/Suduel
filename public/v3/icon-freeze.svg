@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/freeze" clip-path="url(#clip0_0_8)">
+<path id="Vector" d="M12 2V22M2 12H22M4.9 4.9L19.1 19.1M19.1 4.9L4.9 19.1M9 3L12 6L15 3M9 21L12 18L15 21M3 9L6 12L3 15M21 9L18 12L21 15" stroke-width="2.5" stroke-linecap="square" stroke="#081523"/>
+</g>
+<defs>
+<clipPath id="clip0_0_8">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>

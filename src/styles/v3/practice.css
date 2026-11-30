@@ -1,0 +1,126 @@
+/* V3 / 30–33 PRACTICE (solo, paused, loading, error) and M / 04 PRACTICE. Practice is the green mode. */
+.practice-v3 { display: grid; grid-template-columns: minmax(0, 496fr) minmax(0, 620fr); align-items: start; gap: 84px; width: min(1200px, calc(100% - 32px)); margin: 48px auto 64px; }
+.practice-v3 .mono-label { font: 700 10px var(--font-mono); letter-spacing: .14em; color: var(--muted); }
+.practice-v3 .mono-label.green { color: var(--green); }
+
+/* Board */
+.practice-board-col { min-width: 0; }
+.practice-v3 .board-stage { position: relative; width: 100%; aspect-ratio: 1; }
+.practice-v3 .board-interaction, .practice-v3 .board-interaction > .sudoku-board { width: 100%; height: 100%; }
+.practice-v3 .sudoku-board { --board-entered: var(--green); --board-related: color-mix(in srgb, var(--green) 6%, var(--board-cell)); --board-matching: color-mix(in srgb, var(--green) 14%, var(--board-cell)); --board-selected: color-mix(in srgb, var(--green) 32%, var(--board-cell)); }
+.practice-v3 .sudoku-cell { font-size: clamp(20px, 2.1vw, 30px); }
+.practice-v3 .sudoku-cell.selected { box-shadow: inset 0 0 0 2px var(--green); }
+.practice-v3 .sudoku-cell.invalid { color: var(--red); background: color-mix(in srgb, var(--red) 30%, var(--board-cell)); text-decoration: none; }
+.practice-v3 .cell-notes { font: 500 clamp(8px, .75vw, 11px)/1 var(--font-mono); color: var(--muted); }
+.board-help { margin-top: 14px; font: 500 11px var(--font-mono); letter-spacing: .04em; color: var(--muted); }
+.move-feedback { min-height: 20px; margin-top: 4px; font: 500 13px var(--font-sans); color: var(--red); }
+.practice-v3.is-paused .sudoku-cell { color: transparent; background: var(--board-cell); box-shadow: none; }
+.practice-v3.is-paused .cell-notes { visibility: hidden; }
+.practice-empty-grid { position: relative; width: 100%; height: 100%; }
+.practice-empty-grid .sudoku-board { width: 100%; height: 100%; }
+.practice-empty-grid .sudoku-cell { background: var(--panel); }
+.practice-empty-copy { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; text-align: center; }
+.practice-empty-copy strong { font: 400 24px var(--font-arcade); letter-spacing: .03em; color: var(--white); }
+.practice-empty-copy span { font: 700 10px var(--font-mono); letter-spacing: .12em; color: var(--muted); }
+.practice-empty-copy.red strong { color: var(--red); }
+.practice-v3 .pause-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--bg) 35%, transparent); border: 3px solid var(--edge); border-radius: 4px; }
+.pause-card { display: grid; justify-items: center; gap: 12px; width: min(440px, 100%); padding: 32px 24px; text-align: center; background: var(--bg); border: 3px solid var(--yellow); border-radius: 2px; box-shadow: 10px 10px 0 0 var(--ink-deep); }
+.pause-card svg { color: var(--yellow); }
+.pause-card h2 { font: 400 32px var(--font-arcade); color: var(--white); }
+.pause-card p { font: 400 14px/1.6 var(--font-sans); color: var(--muted); }
+
+/* Panel */
+.practice-panel { display: grid; gap: 22px; min-width: 0; }
+.practice-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.practice-head h1 { font: 400 46px/1.1 var(--font-arcade); color: var(--white); margin-top: 6px; }
+.practice-clock { display: grid; justify-items: end; gap: 4px; }
+.practice-time { font: 700 50px/1 var(--font-game); color: var(--white); font-variant-numeric: tabular-nums; }
+.is-paused .practice-time, .practice-v3.is-paused .practice-time { color: var(--yellow); }
+.difficulty-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--edge); border-radius: 2px; }
+.difficulty-tabs button { min-height: 44px; border: 0; border-left: 2px solid var(--edge); background: var(--top); color: var(--muted); font: 600 14px var(--font-game); letter-spacing: .1em; }
+.difficulty-tabs button:first-child { border-left: 0; }
+.difficulty-tabs button:hover:not(:disabled) { color: var(--white); }
+.difficulty-tabs button.is-on { background: var(--green); color: var(--bg); font-weight: 700; }
+.practice-status { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--white); }
+.loader-blocks { display: inline-flex; gap: 3px; }
+.loader-blocks i { width: 8px; height: 8px; background: var(--green); animation: loader-block 1s steps(1) infinite; }
+.loader-blocks i:nth-child(2) { animation-delay: .33s; } .loader-blocks i:nth-child(3) { animation-delay: .66s; }
+@keyframes loader-block { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.practice-error-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.practice-panel .alert { margin: 0; }
+.practice-v3 .mini-stats { display: grid; grid-area: auto; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+.practice-v3 .mini-stats .stat { gap: 8px; padding: 18px 16px; }
+.practice-v3 .mini-stats .stat span { order: -1; }
+.practice-v3 .mini-stats .stat strong { font-size: 26px; }
+.practice-v3 .best-panel { display: grid; grid-template-columns: 1fr 1fr; padding: 0; margin: 0; background: var(--panel); border: 2px solid var(--green); border-radius: 2px; text-align: left; }
+.practice-v3 .best-panel > div { display: grid; gap: 6px; padding: 20px 18px; }
+.practice-v3 .best-panel > div + div { border-left: 1px solid var(--edge); }
+.practice-v3 .best-panel strong { font: 700 28px var(--font-game); color: var(--white); }
+.practice-v3 .best-panel small { font: 400 13px var(--font-sans); color: var(--muted); }
+.practice-v3 .best-count { grid-column: 1 / -1; padding: 10px 18px; border-top: 1px solid var(--edge); font: 700 10px var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+.practice-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.practice-tools button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 10px; background: var(--panel); border: 2px solid var(--edge); border-radius: 2px; color: var(--white); font: 700 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.practice-tools button:hover:not(:disabled) { border-color: var(--muted); }
+.practice-tools button.is-on { border-color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, var(--panel)); color: var(--yellow); }
+.practice-tools button:disabled { opacity: .4; }
+.practice-pad { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px; margin: 0; }
+.practice-pad button { min-height: 64px; box-shadow: none; margin: 0; }
+.practice-pad button span { font: 700 28px/1 var(--font-game); }
+.practice-pad button small { margin-top: 4px; font-size: 8px; }
+.practice-pad button.is-done span, .practice-pad button.is-done small { color: var(--text-dim); }
+.practice-pad button.is-done { background: var(--top); border-style: dashed; }
+.practice-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.practice-actions .button { min-height: 52px; padding-inline: 30px; }
+
+@media (max-width: 1000px) {
+  .practice-v3 { grid-template-columns: 1fr; max-width: 620px; }
+}
+/* M / 04: header, tabs, board, compact stats, tools, pad in two rows. */
+@media (max-width: 600px) {
+  .practice-v3 { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin-top: 20px; }
+  .practice-panel { display: contents; }
+  .practice-head { order: 1; } .difficulty-tabs { order: 2; } .practice-status, .practice-panel > .alert, .practice-error-actions { order: 3; }
+  .practice-board-col { order: 4; } .mini-stats { order: 5; } .best-panel { order: 6; } .practice-tools { order: 7; } .practice-pad { order: 8; } .practice-actions { order: 9; }
+  .practice-head h1 { font-size: 30px; }
+  .practice-time { font-size: 32px; }
+  .difficulty-tabs button { min-height: 44px; font-size: 12px; }
+  .practice-v3 .sudoku-cell { font-size: 21px; }
+  .board-help { display: none; }
+  .move-feedback { min-height: 0; }
+  .practice-v3 .mini-stats { gap: 8px; }
+  .practice-v3 .mini-stats .stat { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px; }
+  .practice-v3 .mini-stats .stat span { font-size: 9px; letter-spacing: .06em; }
+  .practice-v3 .mini-stats .stat strong { font-size: 18px; }
+  .practice-v3 .best-panel > div { padding: 12px 14px; gap: 2px; }
+  .practice-v3 .best-panel strong { font-size: 20px; }
+  .practice-v3 .best-panel small { display: none; }
+  .practice-v3 .best-count { padding: 8px 14px; font-size: 9px; }
+  .practice-tools { gap: 8px; }
+  .practice-tools button { flex-direction: column; gap: 4px; min-height: 60px; font-size: 9px; }
+  .practice-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .practice-pad button { min-height: 58px; }
+  .practice-actions { gap: 8px; }
+  .practice-actions .button { flex: 1; min-height: 48px; padding-inline: 8px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .loader-blocks i { animation: none; } }
+
+/* M/04 phone practice: one-row stats (mistakes · hints · best), best panel hidden, pause as the pad's 10th key. */
+.practice-v3 .mini-stats .stat-best { display: none; }
+@media (max-width: 739px) {
+  .practice-v3 .mini-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .practice-v3 .mini-stats .stat { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 8px 10px; }
+  .practice-v3 .mini-stats .stat:nth-child(3) { display: none; }
+  .practice-v3 .mini-stats .stat.stat-best { display: flex; }
+  .practice-v3 .mini-stats .stat span { font-size: 9px; }
+  .practice-v3 .mini-stats .stat strong { font-size: 16px; }
+  .practice-v3 .best-panel { display: none; }
+  /* Shared 6-column pad (1–5 NOTES / 6–9 ERASE ≡); tools row and actions move into the ≡ sheet. */
+  .practice-v3 .practice-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .practice-v3 .practice-pad > button:not(.pad-key):nth-child(-n+5) { order: 1; }
+  .practice-v3 .practice-pad > button:not(.pad-key):nth-child(n+6) { order: 3; }
+  .practice-v3 .practice-pad .pad-key span { font: 700 8px var(--font-mono); letter-spacing: .06em; }
+  .practice-v3 .practice-pad .pad-tools span { font: 700 22px var(--font-game); }
+  .practice-v3 .practice-pad .pad-notes { order: 2; } .practice-v3 .practice-pad .pad-erase { order: 4; } .practice-v3 .practice-pad .pad-tools { order: 5; }
+  .practice-v3 .practice-pad > button { min-height: 48px; margin: 0; }
+  .practice-v3 .practice-tools, .practice-v3 .practice-actions { display: none; }
+}

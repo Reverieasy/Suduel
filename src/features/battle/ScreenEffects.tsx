@@ -56,5 +56,8 @@ export function BattleAnnouncements({ matchId, battle = true }: { matchId: strin
   const pulses = useFeedback((s) => s.pulses)
   useEffect(() => { const timer = window.setInterval(() => useFeedback.getState().clearExpired(), 200); return () => window.clearInterval(timer) }, [])
   const latest = pulses.filter((p) => p.matchId === matchId).at(-1)
-  return <div className={`battle-announcements skill-${latest?.skill ?? 'energy'}`} aria-live="polite" aria-atomic="true">{latest ? <><strong>{latest.text}</strong><span>{latest.detail}</span></> : <span>{battle ? 'Complete units to charge your next move.' : 'Your confirmed moves appear on the board.'}</span>}</div>
+  // Screen readers: attacks landing on you are assertive; everything else (your casts, energy, mistakes) is polite.
+  const incoming = latest && (latest.kind === 'impact' || latest.kind === 'block')
+  const spoken = latest ? `${latest.text}${latest.detail ? `. ${latest.detail}` : ''}` : ''
+  return <><p className="sr-only" aria-live="assertive" aria-atomic="true">{incoming ? spoken : ''}</p><p className="sr-only" aria-live="polite" aria-atomic="true">{incoming ? '' : spoken}</p><div className={`battle-announcements skill-${latest?.skill ?? 'energy'}`} aria-hidden="true">{latest ? <><strong>{latest.text}</strong><span>{latest.detail}</span></> : <span>{battle ? 'Complete units to charge your next move.' : 'Your confirmed moves appear on the board.'}</span>}</div></>
 }

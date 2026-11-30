@@ -1,32 +1,63 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { Avatar } from '../../components/Avatar'
-import { requireBackend } from '../../lib/supabase'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import { useAuth } from '../auth/store'
+import { Alert } from '../../components/ui/Feedback'
+import { Loader } from '../../components/ui/Loader'
+import { loadHistory, loadProfileByUsername, loadSummary, type HistoryEntry, type Summary } from '../profiles/data'
+import { MatchRows, PlayerLicense, StatsGrid } from '../profiles/License'
+import { statCells } from '../profiles/stats'
+import { loadRecentResults, type FormResult } from './api'
 
-type Profile = { id: string; username: string; display_name: string; avatar_url: string | null; bio: string | null }
-type Rating = { rating: number; rank_tier: string; ranked_matches: number; current_streak: number; best_streak: number }
+const ago = (iso: string) => {
+  const mins = Math.round((Date.now() - Date.parse(iso)) / 60000)
+  return mins < 60 ? `${Math.max(1, mins)} min ago` : mins < 1440 ? `${Math.round(mins / 60)} hours ago` : `${Math.round(mins / 1440)} days ago`
+}
 
+/** V3 / 44 Public player profile. Another player's full match list is private; head-to-head uses shared matches. */
 export default function PublicProfilePage() {
   const { username } = useParams()
-  const [result,setResult] = useState<{username:string;profile:Profile|null;rating:Rating|null;error:string|null}|null>(null)
-  const current=result?.username===username?result:null
-  const profile=current?.profile, rating=current?.rating, error=current?.error
+  const me = useAuth((s) => s.session?.user.id)
+  const [state, setState] = useState<{ username: string; summary: Summary | null; h2h: HistoryEntry[]; error: string | null } | null>(null)
+  const current = state?.username === username ? state : null
+  const [form, setForm] = useState<{ username: string; results: { result: FormResult; played_at: string }[] } | null>(null)
+  // Public last-10 (W/L/D + date only). Hidden accounts keep theirs on the profile, by design.
   useEffect(() => {
-    let active=true
-    async function load() {
-      if (!username) return
-      const client = requireBackend() as unknown as SupabaseClient
-      const profileResult = await client.from('profiles').select('id,username,display_name,avatar_url,bio').eq('username', username).maybeSingle()
-      if(profileResult.error)throw new Error('Could not load this player.')
-      if (!profileResult.data) { if(active)setResult({username,profile:null,rating:null,error:'Player not found.'}); return }
-      const ratingResult = await client.from('player_ratings').select('rating,rank_tier,ranked_matches,current_streak,best_streak').eq('user_id', profileResult.data.id).maybeSingle()
-      if(active)setResult({username,profile:profileResult.data,rating:ratingResult.data,error:null})
-    }
-    void load().catch(() => {if(active&&username)setResult({username,profile:null,rating:null,error:'Could not load this player.'})})
-    return ()=>{active=false}
+    if (!username) return
+    let active = true
+    void loadRecentResults(username, 10).then((results) => { if (active) setForm({ username, results }) }).catch(() => undefined)
+    return () => { active = false }
   }, [username])
-  if (error) return <div className="container page-content"><p className="form-error">{error}</p><Link to="/leaderboard" className="button">BACK TO LEADERBOARD</Link></div>
-  if (!profile) return <div className="container page-content"><p role="status">Loading player…</p></div>
-  return <div className="container page-content phase4-page"><div className="public-profile panel"><Avatar name={profile.username} url={profile.avatar_url}/><div><span className="eyebrow blue">PLAYER PROFILE</span><h1>{profile.display_name}</h1><p className="profile-handle">@{profile.username}</p><p>{profile.bio || 'Ready for the next grid.'}</p></div><Link to="/leaderboard" className="button button-outline">LEADERBOARD</Link></div><div className="profile-stats phase4-stats"><div><span className="eyebrow">RATING</span><strong>{rating?.rating ?? '—'}</strong></div><div><span className="eyebrow">RANK</span><strong>{rating?.rank_tier ?? 'UNRANKED'}</strong></div><div><span className="eyebrow">MATCHES</span><strong>{rating?.ranked_matches ?? 0}</strong></div><div><span className="eyebrow">BEST STREAK</span><strong>{rating?.best_streak ?? 0}</strong></div></div></div>
+  const recent = form && form.username === username ? form.results : null
+  useEffect(() => {
+    if (!username) return
+    let active = true
+    void (async () => {
+      const profile = await loadProfileByUsername(username)
+      if (!profile) { if (active) setState({ username, summary: null, h2h: [], error: 'Player not found.' }); return }
+      const self = profile.id === me
+      const [summary, h2h] = await Promise.all([loadSummary(profile, self), me && !self ? loadHistory(me, 50, profile.id).catch(() => []) : Promise.resolve([])])
+      if (active) setState({ username, summary, h2h, error: null })
+    })().catch(() => { if (active) setState({ username, summary: null, h2h: [], error: 'Could not load this player.' }) })
+    return () => { active = false }
+  }, [username, me])
+  if (current?.error) return <div className="profile-v3"><div className="profile-main"><Alert>{current.error}</Alert><Link to="/leaderboard" className="button button-outline">BACK TO LEADERBOARD</Link></div></div>
+  if (!current?.summary) return <Loader label="LOADING PLAYER…" />
+  const { summary, h2h } = current
+  const name = summary.profile.username.toUpperCase()
+  const wins = h2h.filter((h) => h.result === 'W').length, losses = h2h.filter((h) => h.result === 'L').length
+  const last = h2h[0]
+  return <div className="profile-v3 public">
+    <div className="license-col">
+      <PlayerLicense summary={summary} tone="red" />
+      <Link to="/leaderboard" className="button button-outline">BACK TO LEADERBOARD</Link>
+      {h2h.length > 0 && <div className="h2h-card"><span className="mono-label">YOU VS {name}</span><strong>{wins} – {losses}</strong><span>Last met {ago(last.completedAt)} · {last.result === 'W' ? 'you won' : last.result === 'L' ? 'they won' : 'draw'}{last.rounds ? ` ${Math.max(...last.rounds)}–${Math.min(...last.rounds)}` : ''}</span></div>}
+    </div>
+    <div className="profile-main">
+      <h1 className="sr-only">{summary.profile.display_name}</h1>
+      <p className="profile-handle sr-only">@{summary.profile.username}</p>
+      <StatsGrid title={`${name} · STATS`} cells={statCells(summary, null, false)} />
+      {recent && recent.length > 0 && <section className="form-strip last-ten" aria-label={`Last ${recent.length} results`}><header><h2>LAST {recent.length}</h2><span className="mono-label">{recent.filter((r) => r.result === 'W').length} W · {recent.filter((r) => r.result === 'L').length} L · NEWEST FIRST</span></header><ol>{recent.map((r, i) => <li key={i} className={`res-${r.result}`} title={new Date(r.played_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}>{r.result}</li>)}</ol></section>}
+      {h2h.length > 0 && <section className="h2h-rows"><header className="form-strip"><header><h2>YOUR MATCHES VS {name}</h2><span className="mono-label">{wins} W · {losses} L</span></header></header><MatchRows history={h2h} limit={5} /></section>}
+    </div>
+  </div>
 }

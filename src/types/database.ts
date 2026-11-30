@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          created_at: string
+          description: string
+          icon: string
+          id: string
+          name: string
+          requirement: Json
+          reward_item_id: string | null
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          icon?: string
+          id?: string
+          name: string
+          requirement?: Json
+          reward_item_id?: string | null
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          name?: string
+          requirement?: Json
+          reward_item_id?: string | null
+          slug?: string
+        }
+        Relationships: []
+      }
       battle_players: {
         Row: {
           attacks_blocked: number
@@ -164,6 +197,267 @@ export type Database = {
           },
         ]
       }
+      community_posts: {
+        Row: {
+          achievement_id: string | null
+          author_id: string
+          body: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          kind: string
+          match_id: string | null
+        }
+        Insert: {
+          achievement_id?: string | null
+          author_id: string
+          body: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          kind?: string
+          match_id?: string | null
+        }
+        Update: {
+          achievement_id?: string | null
+          author_id?: string
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          kind?: string
+          match_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_posts_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_posts_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "game_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      competitive_seasons: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          name: string
+          reset_factor: number
+          reset_target: number
+          starts_at: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          ends_at: string
+          id?: string
+          name: string
+          reset_factor?: number
+          reset_target?: number
+          starts_at: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          name?: string
+          reset_factor?: number
+          reset_target?: number
+          starts_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      content_reports: {
+        Row: {
+          comment_id: string | null
+          created_at: string
+          id: string
+          post_id: string | null
+          reason: string
+          reported_user_id: string | null
+          reporter_id: string
+          status: string
+        }
+        Insert: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          reason: string
+          reported_user_id?: string | null
+          reporter_id: string
+          status?: string
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          reason?: string
+          reported_user_id?: string | null
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "post_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_reported_user_id_fkey"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cosmetic_items: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          is_default: boolean
+          name: string
+          preview: Json
+          slug: string
+          unlock_requirement: Json
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_default?: boolean
+          name: string
+          preview?: Json
+          slug: string
+          unlock_requirement?: Json
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_default?: boolean
+          name?: string
+          preview?: Json
+          slug?: string
+          unlock_requirement?: Json
+        }
+        Relationships: []
+      }
+      friend_requests: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          responded_at: string | null
+          sender_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          responded_at?: string | null
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          responded_at?: string | null
+          sender_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_requests_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friend_requests_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          friend_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          friend_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          friend_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_friend_id_fkey"
+            columns: ["friend_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_matches: {
         Row: {
           battle_rules: Json | null
@@ -257,6 +551,7 @@ export type Database = {
           host_id: string
           id: string
           mode: string
+          ranked: boolean
           status: string
           time_limit: number
         }
@@ -269,6 +564,7 @@ export type Database = {
           host_id: string
           id?: string
           mode?: string
+          ranked?: boolean
           status?: string
           time_limit?: number
         }
@@ -281,6 +577,7 @@ export type Database = {
           host_id?: string
           id?: string
           mode?: string
+          ranked?: boolean
           status?: string
           time_limit?: number
         }
@@ -350,6 +647,7 @@ export type Database = {
           match_id: string
           mistakes: number
           rematch: string
+          rematch_requested_at: string | null
           user_id: string
         }
         Insert: {
@@ -358,6 +656,7 @@ export type Database = {
           match_id: string
           mistakes?: number
           rematch?: string
+          rematch_requested_at?: string | null
           user_id: string
         }
         Update: {
@@ -366,6 +665,7 @@ export type Database = {
           match_id?: string
           mistakes?: number
           rematch?: string
+          rematch_requested_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -378,6 +678,293 @@ export type Database = {
           },
           {
             foreignKeyName: "match_players_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_achievements: {
+        Row: {
+          achievement_id: string
+          equipped: boolean
+          progress: number
+          unlocked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          equipped?: boolean
+          progress?: number
+          unlocked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          equipped?: boolean
+          progress?: number
+          unlocked_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_achievements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_equipped_cosmetics: {
+        Row: {
+          avatar_id: string | null
+          board_skin_id: string | null
+          effect_id: string | null
+          profile_border_id: string | null
+          title_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_id?: string | null
+          board_skin_id?: string | null
+          effect_id?: string | null
+          profile_border_id?: string | null
+          title_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_id?: string | null
+          board_skin_id?: string | null
+          effect_id?: string | null
+          profile_border_id?: string | null
+          title_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_equipped_cosmetics_avatar_id_fkey"
+            columns: ["avatar_id"]
+            isOneToOne: false
+            referencedRelation: "cosmetic_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_equipped_cosmetics_board_skin_id_fkey"
+            columns: ["board_skin_id"]
+            isOneToOne: false
+            referencedRelation: "cosmetic_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_equipped_cosmetics_effect_id_fkey"
+            columns: ["effect_id"]
+            isOneToOne: false
+            referencedRelation: "cosmetic_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_equipped_cosmetics_profile_border_id_fkey"
+            columns: ["profile_border_id"]
+            isOneToOne: false
+            referencedRelation: "cosmetic_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_equipped_cosmetics_title_id_fkey"
+            columns: ["title_id"]
+            isOneToOne: false
+            referencedRelation: "cosmetic_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_equipped_cosmetics_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_inventory: {
+        Row: {
+          item_id: string
+          source: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          item_id: string
+          source?: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          item_id?: string
+          source?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_inventory_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "cosmetic_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_inventory_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_notifications: {
+        Row: {
+          action_url: string | null
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          action_url?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          action_url?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_ratings: {
+        Row: {
+          best_streak: number
+          current_streak: number
+          placement_games: number
+          provisional_games: number
+          rank_tier: string
+          ranked_matches: number
+          rating: number
+          season_peak: number
+          shield_losses: number
+          shield_tier: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_streak?: number
+          current_streak?: number
+          placement_games?: number
+          provisional_games?: number
+          rank_tier?: string
+          ranked_matches?: number
+          rating?: number
+          season_peak?: number
+          shield_losses?: number
+          shield_tier?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_streak?: number
+          current_streak?: number
+          placement_games?: number
+          provisional_games?: number
+          rank_tier?: string
+          ranked_matches?: number
+          rating?: number
+          season_peak?: number
+          shield_losses?: number
+          shield_tier?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_season_results: {
+        Row: {
+          final_division: number | null
+          final_rating: number
+          final_tier: string
+          peak_rating: number
+          season_id: string
+          series_played: number
+          user_id: string
+        }
+        Insert: {
+          final_division?: number | null
+          final_rating: number
+          final_tier: string
+          peak_rating: number
+          season_id: string
+          series_played?: number
+          user_id: string
+        }
+        Update: {
+          final_division?: number | null
+          final_rating?: number
+          final_tier?: string
+          peak_rating?: number
+          season_id?: string
+          series_played?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_season_results_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "competitive_seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_season_results_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -426,32 +1013,349 @@ export type Database = {
           },
         ]
       }
+      post_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          post_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          post_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_reactions: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_reactions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
+          bio: string
           created_at: string
           display_name: string
+          hidden_from_public: boolean
           id: string
+          privacy_mode: string
           updated_at: string
           username: string
         }
         Insert: {
           avatar_url?: string | null
+          bio?: string
           created_at?: string
           display_name: string
+          hidden_from_public?: boolean
           id: string
+          privacy_mode?: string
           updated_at?: string
           username: string
         }
         Update: {
           avatar_url?: string | null
+          bio?: string
           created_at?: string
           display_name?: string
+          hidden_from_public?: boolean
           id?: string
+          privacy_mode?: string
           updated_at?: string
           username?: string
         }
         Relationships: []
+      }
+      ranked_matches: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          draw: boolean
+          game_match_id: string | null
+          id: string
+          player_one: string
+          player_one_delta: number
+          player_two: string
+          player_two_delta: number
+          room_id: string | null
+          season_id: string | null
+          status: string
+          winner_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          draw?: boolean
+          game_match_id?: string | null
+          id?: string
+          player_one: string
+          player_one_delta?: number
+          player_two: string
+          player_two_delta?: number
+          room_id?: string | null
+          season_id?: string | null
+          status?: string
+          winner_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          draw?: boolean
+          game_match_id?: string | null
+          id?: string
+          player_one?: string
+          player_one_delta?: number
+          player_two?: string
+          player_two_delta?: number
+          room_id?: string | null
+          season_id?: string | null
+          status?: string
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ranked_matches_game_match_id_fkey"
+            columns: ["game_match_id"]
+            isOneToOne: true
+            referencedRelation: "game_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ranked_matches_player_one_fkey"
+            columns: ["player_one"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ranked_matches_player_two_fkey"
+            columns: ["player_two"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ranked_matches_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ranked_matches_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "competitive_seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ranked_matches_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ranked_queue: {
+        Row: {
+          joined_at: string
+          rating: number
+          search_window: number
+          status: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          rating: number
+          search_window?: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          rating?: number
+          search_window?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ranked_queue_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rating_history: {
+        Row: {
+          created_at: string
+          delta: number
+          division: number | null
+          id: number
+          ranked_match_id: string | null
+          rating: number
+          season_id: string | null
+          series_id: string | null
+          tier: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          delta: number
+          division?: number | null
+          id?: never
+          ranked_match_id?: string | null
+          rating: number
+          season_id?: string | null
+          series_id?: string | null
+          tier: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          division?: number | null
+          id?: never
+          ranked_match_id?: string | null
+          rating?: number
+          season_id?: string | null
+          series_id?: string | null
+          tier?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rating_history_ranked_match_id_fkey"
+            columns: ["ranked_match_id"]
+            isOneToOne: false
+            referencedRelation: "ranked_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rating_history_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "competitive_seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rating_history_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "battle_series"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rating_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_chat_messages: {
+        Row: {
+          body: string
+          client_id: string
+          created_at: string
+          id: number
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          client_id: string
+          created_at?: string
+          id?: never
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          client_id?: string
+          created_at?: string
+          id?: never
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_chat_messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_chat_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       room_players: {
         Row: {
@@ -558,9 +1462,145 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      player_ranks: {
+        Row: {
+          division: number | null
+          ladder_position: number | null
+          placement_games: number | null
+          rating: number | null
+          shield_losses: number | null
+          tier: string | null
+          user_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      cancel_ranked_queue: { Args: never; Returns: Json }
+      create_community_post: {
+        Args: {
+          p_achievement?: string
+          p_body: string
+          p_kind: string
+          p_match?: string
+        }
+        Returns: {
+          achievement_id: string | null
+          author_id: string
+          body: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          kind: string
+          match_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "community_posts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      enter_ranked_queue: { Args: never; Returns: Json }
+      equip_cosmetic: {
+        Args: { p_item: string }
+        Returns: {
+          avatar_id: string | null
+          board_skin_id: string | null
+          effect_id: string | null
+          profile_border_id: string | null
+          title_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "player_equipped_cosmetics"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      leaderboard_movement: {
+        Args: { p_days?: number }
+        Returns: {
+          position_now: number
+          position_then: number
+          user_id: string
+        }[]
+      }
+      player_recent_results: {
+        Args: { p_limit?: number; p_username: string }
+        Returns: {
+          played_at: string
+          result: string
+        }[]
+      }
+      public_top_players: {
+        Args: never
+        Returns: {
+          rating: number
+          username: string
+        }[]
+      }
+      rank_division_for: {
+        Args: { p_rating: number; p_tier: string }
+        Returns: number
+      }
+      rank_tier_for: { Args: { p_rating: number }; Returns: string }
+      ranked_queue_status: { Args: never; Returns: Json }
+      season_climbers: {
+        Args: { p_days?: number; p_limit?: number }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          gained: number
+          username: string
+        }[]
+      }
+      send_friend_request: {
+        Args: { p_recipient: string }
+        Returns: {
+          created_at: string
+          id: string
+          recipient_id: string
+          responded_at: string | null
+          sender_id: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "friend_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      send_room_chat: {
+        Args: { p_action_id: string; p_body: string; p_room: string }
+        Returns: Json
+      }
+      series_stats: {
+        Args: { p_series: string }
+        Returns: {
+          attacks_blocked: number
+          attacks_sent: number
+          cells_filled: number
+          energy_earned: number
+          mistakes: number
+          rounds_filled: number
+          rounds_played: number
+          rounds_won: number
+          time_to_fill_ms: number
+          user_id: string
+        }[]
+      }
       suduel_command: {
         Args: { p_action_id?: string; p_command: string; p_payload: Json }
         Returns: Json
@@ -588,6 +1628,8 @@ export type Database = {
         Args: { p_username: string }
         Returns: boolean
       }
+      suduel_username_status: { Args: { p_username: string }; Returns: string }
+      tier_order: { Args: { p_tier: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never
